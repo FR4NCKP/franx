@@ -10,6 +10,7 @@ import { takeShared } from '../../core/share';
 import { FranxStore } from '../../core/franx-store';
 import { Tab } from '../../core/models';
 import { ThemeService, Viewport } from '../../core/theme';
+import { UpdateButton, Updates } from '../../core/updates';
 import { WindowButtons } from '../../core/window-buttons';
 import { Omnibox } from '../capture/omnibox';
 import { ChatPanel } from '../chat/chat-panel';
@@ -33,7 +34,7 @@ const mb = (b: number) => { const v = b / 1024 ** 2; return (v < 10 ? v.toFixed(
 @Component({
   selector: 'fx-workspace',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgTemplateOutlet, Icon, Mark, Omnibox, MemoryPanel, ChatPanel, EvidencePanel, Lightbox, Welcome, NotebookHome, NotebookPicker, WindowButtons, AiPanel],
+  imports: [NgTemplateOutlet, Icon, Mark, Omnibox, MemoryPanel, ChatPanel, EvidencePanel, Lightbox, Welcome, NotebookHome, NotebookPicker, WindowButtons, UpdateButton, AiPanel],
   host: { '(document:click)': 'closeMenu($event)', '(document:keydown.escape)': 'closeMenu($event)' },
   styleUrl: './workspace.css',
   templateUrl: './workspace.html',
@@ -44,6 +45,7 @@ export class Workspace {
   readonly vp = inject(Viewport);
   readonly auth = inject(AuthService);
   readonly ai = inject(Ai);
+  readonly updates = inject(Updates);
   readonly desktop = environment.desktop;
   private readonly exporter = inject(ExportService);
   readonly menuOpen = signal(false);
@@ -109,6 +111,11 @@ export class Workspace {
   openAi(): void {
     this.menuOpen.set(false);
     this.ai.open.set(true);
+  }
+
+  checkUpdates(): void {
+    this.menuOpen.set(false);
+    void this.updates.check(true);
   }
 
   signOut(): void {

@@ -4,6 +4,7 @@ import { type Imported, exportTo, importFrom } from './backup.ts';
 import { UserError } from './errors.ts';
 import { readImage, titleFrom } from './extract.ts';
 import type { Item, Memory } from './memory.ts';
+import type { Updates } from './updates.ts';
 import { AiError, type Image, type ProviderId, type Providers, isProvider } from './providers.ts';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -31,6 +32,7 @@ export interface Deps {
   ai: AiSettings;
   providers: Providers;
   local: { installed(): boolean; start(): Promise<boolean> };
+  updates: Updates;
   /** Avisos hacia la ventana: trozos de la respuesta y avance de la descarga. */
   emit(id: string, type: string, data: unknown): void;
   openPage(provider: ProviderId): void;
@@ -50,7 +52,7 @@ export function answerer(ai: AiSettings, providers: Providers): Answerer | null 
 }
 
 /** Las únicas operaciones que la ventana puede pedir. Todo lo que llega se valida aquí. */
-export function createApi({ memory: m, ai, providers, local, emit, openPage, openFile, pickSave, pickOpen, image }: Deps) {
+export function createApi({ memory: m, ai, providers, local, updates, emit, openPage, openFile, pickSave, pickOpen, image }: Deps) {
   /** Preguntas y descargas en curso, para poder cancelarlas. */
   const running = new Map<string, AbortController>();
   const track = async <T>(key: string, fn: (signal: AbortSignal) => Promise<T>): Promise<T> => {
@@ -139,6 +141,14 @@ export function createApi({ memory: m, ai, providers, local, emit, openPage, ope
       });
     },
     'run.cancel': (a) => { running.get(id(a.run))?.abort(); },
+
+    'update.state': () => ({ version: updates.version, updated: updates.updated }),
+    'update.check': () => updates.check(),
+    'update.download': (a) => { const run = id(a.run); return updates.download((pct) => emit(run, 'progress', pct)); },
+    'update.install': () => {
+      if (copying) throw new UserError('Espera a que termine el respaldo en curso');
+      updates.install();
+    },
 
     'ai.state': () => ai.state(),
     'ai.saveKey': async (a) => { await ai.saveKey(provider(a.provider), text(a.key, 2000)); return ai.state(); },

@@ -26,7 +26,7 @@ async function setup(t: TestContext) {
   const settings = () => new AiSettings(join(dir, 'ia.json'), cipher, providers);
   const events: { type: string; data: any }[] = [];
   const pages: string[] = [];
-  const api = createApi({ memory, ai: settings(), providers, local: { installed: () => true, start: async () => true }, emit: (_id, type, data) => events.push({ type, data }), openPage: (p) => pages.push(p), openFile: async () => {}, pickSave: async () => null, pickOpen: async () => null, image: () => ({ mime: 'image/jpeg', base64: 'Zm90bw==' }) });
+  const api = createApi({ memory, ai: settings(), providers, local: { installed: () => true, start: async () => true }, updates: { version: '1.0.0', updated: false, check: async () => null, download: async () => {}, install: () => {} }, emit: (_id, type, data) => events.push({ type, data }), openPage: (p) => pages.push(p), openFile: async () => {}, pickSave: async () => null, pickOpen: async () => null, image: () => ({ mime: 'image/jpeg', base64: 'Zm90bw==' }) });
   const call = async (op: string, args?: object): Promise<any> => { const r = await api(op, args); if (!r.ok) throw new Error(r.error); return r.value; };
   const notebookId = memory.createNotebook('General').id;
   const note = async (content: string) => { const id = randomUUID(); await call('items.add', { id, notebookId, type: 'note', title: 'Nota', content }); await memory.ingest(id); return id; };

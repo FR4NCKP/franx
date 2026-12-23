@@ -7,7 +7,7 @@ de Qdrant (Qdrant/paraphrase-multilingual-MiniLM-L12-v2-onnx-Q). Licencia Apache
 
 Bibliotecas (cada una trae su licencia dentro de la app, salvo las que se copian aquí):
   @anthropic-ai/sdk (Apache 2.0), @huggingface/tokenizers (Apache 2.0), unpdf con PDF.js (MIT y Apache 2.0),
-  fflate (MIT), htmlparser2 (MIT), yazl (MIT), yauzl (MIT).
+  fflate (MIT), htmlparser2 (MIT), yazl (MIT), yauzl (MIT), electron-updater (MIT).
   Interfaz: ver LICENCIAS-INTERFAZ.txt.
   onnxruntime-node y onnxruntime-common (MIT), Copyright (c) Microsoft Corporation.
   standardwebhooks (MIT), Copyright (c) Svix.

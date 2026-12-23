@@ -1,7 +1,7 @@
 {
   "name": "franx",
   "productName": "Franx",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Franx, tu segundo cerebro, en tu computadora",
   "private": true,
   "type": "module",
@@ -18,6 +18,7 @@
   "dependencies": {
     "@anthropic-ai/sdk": "1.25.0",
     "@huggingface/tokenizers": "0.3.0",
+    "electron-updater": "6.8.11",
     "fflate": "0.8.4",
     "htmlparser2": "12.0.0",
     "onnxruntime-node": "1.31.1",
@@ -47,6 +48,11 @@
       "es-419",
       "en-US"
     ],
+    "publish": {
+      "provider": "github",
+      "owner": "FR4NCKP",
+      "repo": "franx"
+    },
     "npmRebuild": false,
     "files": [
       "build/**/*",
@@ -86,6 +92,7 @@
       "target": "nsis"
     },
     "nsis": {
+      "include": "installer.nsh",
       "oneClick": false,
       "perMachine": false,
       "allowElevation": false,

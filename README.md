@@ -12,7 +12,7 @@ Sin cuentas y sin nube: todo se guarda en tu computadora.
 2. Si Windows muestra "Windows protegió su PC", pulsa **Más información > Ejecutar de todas formas**. Aparece porque el instalador no tiene una firma digital de pago.
 3. Abre Franx. En el último paso de la bienvenida eliges tu IA, o lo dejas para después.
 
-Para actualizar, instala la versión nueva encima: los recuerdos se conservan. También se conservan al desinstalar; para borrarlos del todo, elimina la carpeta `%APPDATA%\Franx`.
+Cuando hay una versión nueva, arriba aparece el botón **Actualizar Franx**: la descarga, la instala y vuelve a abrir la app (desde la 1.2.0; en versiones anteriores, cierra Franx e instala la nueva en la misma carpeta). Los recuerdos se conservan, también al desinstalar; para borrarlos del todo, elimina la carpeta `%APPDATA%\Franx`.
 
 ## Usar
 
@@ -28,13 +28,14 @@ En **⋯ > Tu IA** eliges entre Groq, Gemini, OpenAI, Claude, OpenRouter o Local
 - La búsqueda funciona siempre en tu computadora.
 - A la IA que elijas le llegan tu pregunta, los últimos mensajes de esa conversación y hasta 6 fragmentos encontrados. También el texto de los enlaces, para resumirlos, y una imagen solo si pulsas **Leer con…**. Con Local no sale nada.
 - Tu clave queda cifrada con tu cuenta de Windows y solo se envía a esa IA.
+- Al abrir y cada 6 horas, Franx pregunta a GitHub si hay una versión nueva. No envía nada de tu memoria, y solo descarga si pulsas el botón.
 - No hay estadísticas de uso.
 
 ### Límites
 
 - Si se daña la computadora y no hay un respaldo, los recuerdos se pierden.
 - La memoria no está cifrada: quien entre a tu cuenta de Windows puede leerla.
-- No se sincroniza entre computadoras ni se actualiza sola.
+- No se sincroniza entre computadoras.
 - Un PDF escaneado no tiene texto: guarda sus páginas como imágenes.
 - No se leen páginas que piden iniciar sesión ni direcciones de la red local.
 
@@ -77,6 +78,8 @@ npm test             # las seis IA están simuladas
 node test/e2e.ts     # maneja la app real con datos temporales
 npm run installer    # crea dist/Franx-Instalador.exe, unos 3 minutos
 ```
+
+Para que las apps instaladas encuentren una versión nueva, sube su `version` en `package.json` y publica una Release `vX.Y.Z` con tres archivos de `dist`: `Franx-Instalador.exe`, `Franx-Instalador.exe.blockmap` y `latest.yml`.
 
 `apps/web` también contiene la versión web, que es personal y necesita su propio servidor; aquí no se incluye.
 

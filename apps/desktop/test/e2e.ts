@@ -183,6 +183,19 @@ try {
   await app.shot('13-menu-respaldo');
   await app.click('Menú de la cuenta');
 
+  // Hay una versión nueva: si la descarga llega dañada no se instala; al repetirla sí.
+  assert.ok(await app.js(body('Actualizar Franx')));
+  assert.equal(fake.state.update.headers?.['x-user-staging-id'] ?? '', '', 'no identifica la computadora');
+  await app.shot('16-hay-version');
+  await app.click('Actualizar Franx');
+  await app.until(body('No se pudo descargar la actualización'));
+  await app.click('Actualizar Franx');
+  await app.until(body('Instalar y reiniciar'));
+  await app.shot('17-lista-para-instalar');
+  await app.click('Menú de la cuenta');
+  await app.click('Buscar actualizaciones');
+  await app.until(body('Hay una versión nueva, la 9.9.9'));
+
   // La ventana no puede pedir nada fuera de la lista ni leer archivos.
   assert.equal(await app.js(`franx.call('constructor').then((r) => r.ok)`), false);
   assert.equal(await app.js(`franx.call('items.get', { ids: ["' or 1=1"] }).then((r) => r.ok)`), false);
@@ -200,7 +213,10 @@ try {
 
   // Elimino una nota y cierro antes de que venza "Deshacer".
   await app.click('Eliminar La reunión con Tomás');
-  await app.close();
+  const gone = new Promise((r) => app.proc.once('exit', r));
+  await app.click('Instalar y reiniciar');
+  await gone;
+  fake.state.update.version = null;
   assert.deepEqual(app.errors, []);
   const outside = app.requests.filter((u) => !/^(franx:|data:|blob:)/.test(u) && !u.startsWith('https://example.com'));
   assert.deepEqual(outside, [], 'no sale nada a internet');
@@ -217,6 +233,10 @@ try {
   assert.deepEqual(readdirSync(join(tmpdir(), 'Franx-prueba')), [], 'las copias abiertas se borran al cerrar');
   assert.deepEqual(await app.js(`franx.call('notebooks.list').then((r) => r.value.map((n) => n.name))`), ['General', 'Universidad']);
   assert.equal(await app.js(full), true);
+  assert.ok(!(await app.js(body('Actualizar Franx'))), 'sin versión nueva no hay botón');
+  await app.click('Menú de la cuenta');
+  await app.click('Buscar actualizaciones');
+  await app.until(body('Ya tienes la última versión, la '));
   await app.until(body('Responde Groq'));
   await app.type(ask, '¿cuánto sube el alquiler?');
   await app.until(`document.querySelector('.answer')?.innerText.includes('950 soles')`); // la clave se descifra al reabrir
@@ -225,6 +245,7 @@ try {
 } finally {
   if (app.proc.exitCode === null) app.proc.kill();
   fake.close();
+  rmSync(join(process.env.LOCALAPPDATA!, 'franx-prueba-updater'), { recursive: true, force: true });
   await wait(500);
   rmSync(data, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 });
 }

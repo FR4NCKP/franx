@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { type IncomingMessage, type ServerResponse, createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 
@@ -18,6 +19,8 @@ export async function fakeAi() {
     /** Deja la respuesta abierta después del primer trozo. */
     hang: false,
     aborted: 0,
+    /** Versión publicada (null: ninguna nueva) y si el archivo llega dañado. */
+    update: { version: '9.9.9' as string | null, broken: true, headers: null as IncomingMessage['headers'] | null },
     /** Veces que se leyó la página de prueba. */
     pages: 0,
     localModels: [] as string[],
@@ -29,6 +32,17 @@ export async function fakeAi() {
     const [, provider, ...rest] = req.url!.split('?')[0].split('/');
     const path = '/' + rest.join('/');
     const body = await read(req);
+    if (provider === 'actualizacion') {
+      const file = Buffer.alloc(400_000, 'instalador ');
+      if (rest[0]?.endsWith('.yml')) {
+        state.update.headers = req.headers;
+        return res.end(`version: ${state.update.version ?? '0.0.1'}\nfiles:\n  - url: Franx-Instalador.exe\n    sha512: ${createHash('sha512').update(file).digest('base64')}\n    size: ${file.length}\npath: Franx-Instalador.exe\nsha512: ${createHash('sha512').update(file).digest('base64')}\n`);
+      }
+      if (!rest[0]?.endsWith('.exe')) { res.writeHead(404); return res.end(); }
+      if (state.update.broken) { state.update.broken = false; file[9] = 0; }
+      res.writeHead(200, { 'content-length': file.length });
+      return res.end(file);
+    }
     if (provider === 'pagina') {
       state.pages++;
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });

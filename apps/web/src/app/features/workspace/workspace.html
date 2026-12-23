@@ -21,9 +21,11 @@
       </div>
     </div>
 
+    @if (updates.next()) { <fx-update-button class="fx-only-mob" /> }
     @if (!store.home()) { <fx-omnibox /> }
 
     <div class="fx-only-desk actions actions-desk">
+      @if (updates.next()) { <fx-update-button /> }
       <ng-container [ngTemplateOutlet]="headActions" />
       @if (desktop) { <fx-window-buttons /> }
     </div>
@@ -67,6 +69,9 @@
           @if (desktop) {
           <button type="button" class="menu-item" role="menuitem" (click)="importMemory()" [disabled]="exporting() || importing()">
             <fx-icon name="upload" [size]="16" />{{ importing() ?? 'Importar una memoria' }}
+          </button>
+          <button type="button" class="menu-item" role="menuitem" (click)="checkUpdates()" [disabled]="updates.checking()">
+            <fx-icon name="refresh" [size]="16" />Buscar actualizaciones<span class="menu-side">{{ updates.current() }}</span>
           </button>
           } @else {
           <button type="button" class="menu-item" role="menuitem" (click)="signOut()">

@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 export type IconName =
   | 'layers' | 'chat' | 'shield' | 'sparkle' | 'image' | 'link' | 'pen' | 'terminal'
   | 'x' | 'check' | 'check-circle' | 'plus' | 'help' | 'sun' | 'moon' | 'trash' | 'send'
-  | 'back' | 'arrow-right' | 'expand' | 'external' | 'alert' | 'more' | 'logout' | 'history' | 'download' | 'upload' | 'file' | 'paperclip'
+  | 'back' | 'arrow-right' | 'expand' | 'external' | 'alert' | 'more' | 'logout' | 'history' | 'download' | 'refresh' | 'upload' | 'file' | 'paperclip'
   | 'book' | 'grid' | 'chevron-down' | 'move' | 'minus' | 'shrink' | 'mem-close' | 'mem-open' | 'ev-close' | 'ev-open' | 'franx' | 'franx-plain';
 
 /** Íconos de trazo del diseño aprobado (24×24, currentColor). Siempre decorativos. */
@@ -40,6 +40,7 @@ export type IconName =
         @case ('logout') { <path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5M5 12h11"/> }
         @case ('history') { <path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4.5v4h4"/><path d="M12 7.5V12l3 2"/> }
         @case ('upload') { <path d="M12 15V4M7 9l5-5 5 5"/><path d="M5 20h14"/> }
+        @case ('refresh') { <path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 3.5V8h-4.5"/> }
         @case ('download') { <path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/> }
         @case ('file') { <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/> }
         @case ('paperclip') { <path d="M20.5 11.5l-8.2 8.2a5 5 0 0 1-7.1-7.1l8.2-8.2a3.3 3.3 0 0 1 4.7 4.7l-8.2 8.2a1.7 1.7 0 0 1-2.4-2.4l7.6-7.6"/> }

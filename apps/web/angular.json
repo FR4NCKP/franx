@@ -119,6 +119,10 @@
                   "with": "src/desktop/window-buttons.ts"
                 },
                 {
+                  "replace": "src/app/core/updates.ts",
+                  "with": "src/desktop/updates.ts"
+                },
+                {
                   "replace": "src/app/core/ai.ts",
                   "with": "src/desktop/ai.ts"
                 },

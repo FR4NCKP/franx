@@ -12,6 +12,7 @@ import { createExtract, safeName } from './extract.ts';
 import { Memory } from './memory.ts';
 import { ocr } from './ocr.ts';
 import { type Image, PROVIDERS, type ProviderId, Providers } from './providers.ts';
+import { createUpdates } from './updates.ts';
 import { readPage } from './web.ts';
 
 const ORIGIN = 'franx://app';
@@ -28,7 +29,7 @@ const CSP = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inl
 // Otra carpeta de datos, para las pruebas. Sin empaquetar, además no se abren ventanas ni programas de Windows.
 const otherData = process.env.FRANX_DATA;
 const testing = !app.isPackaged && !!otherData;
-app.setPath('userData', otherData || join(app.getPath('appData'), 'Franx'));
+app.setPath('userData', otherData || join(app.getPath('appData'), app.getName()));
 protocol.registerSchemesAsPrivileged([{ scheme: 'franx', privileges: { standard: true, secure: true, supportFetchAPI: true } }]);
 
 /** Copias de los documentos que se abren con otros programas. */
@@ -79,7 +80,7 @@ function start(): void {
   }
 
   const api = createApi({
-    memory, ai, providers, local: ollama(bases.local ?? PROVIDERS.local.base, !!fake),
+    memory, ai, providers, updates: createUpdates(fake ? { url: fake + '/actualizacion', dir: data } : undefined), local: ollama(bases.local ?? PROVIDERS.local.base, !!fake),
     emit: (id, type, value) => win?.webContents.send('franx:event', { id, type, data: value }),
     openPage: (p: ProviderId) => void shell.openExternal(PROVIDERS[p].page),
     openFile, image: forAi,
