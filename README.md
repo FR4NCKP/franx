@@ -80,4 +80,12 @@ npm run installer    # crea dist/Franx-Instalador.exe, unos 3 minutos
 
 `apps/web` también contiene la versión web, que es personal y necesita su propio servidor; aquí no se incluye.
 
-Las licencias de los componentes incluidos están en [`AVISOS.txt`](apps/desktop/AVISOS.txt).
+## Licencia
+
+© 2026 Franck Panduro. Franx usa la licencia **MIT con Commons Clause**: el código es público, pero no se puede vender.
+
+- **Sí puedes** descargarlo, usarlo (también en tu trabajo), revisarlo, modificarlo y compartirlo gratis, siempre que conserves el nombre del autor y el archivo de licencia.
+- **No puedes** venderlo, ni cobrar por un producto o servicio cuyo valor venga principalmente de Franx.
+- Se entrega tal cual, sin garantía.
+
+Esto es un resumen; el texto que vale es el de [LICENSE](LICENSE). Los componentes de otros autores tienen sus propias licencias, en [`AVISOS.txt`](apps/desktop/AVISOS.txt).
