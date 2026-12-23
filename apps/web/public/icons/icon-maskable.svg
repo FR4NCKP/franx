@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#EBF0E3"/>
+  <g transform="translate(77 77) scale(0.7)">
+  <path d="M256 34C356 26 470 96 474 230C478 360 392 470 262 478C130 486 38 396 34 262C30 132 140 42 256 34Z" fill="#4F6B4A" transform="rotate(-8 256 256)"/>
+  <text x="236" y="340" text-anchor="middle" font-family="Georgia, serif" font-size="250" font-weight="700" fill="#F6F9F1">F</text>
+  <path d="M330 330C330 290 360 270 398 272C398 312 370 334 330 330Z" fill="#B7D6A8"/>
+  </g>
+</svg>

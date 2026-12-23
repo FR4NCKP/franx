@@ -1,0 +1,84 @@
+<div class="backdrop"></div>
+<div #box class="box fx-msg" tabindex="-1">
+  <div class="top">
+    <div class="brand">
+      <fx-mark [radius]="11" />
+      <span class="brand-name">Bienvenido a Franx</span>
+    </div>
+    <button type="button" class="fx-ghost x fx-center" (click)="close.emit()" aria-label="Cerrar bienvenida">
+      <fx-icon name="x" [size]="15" [stroke]="2.4" />
+    </button>
+  </div>
+
+  <div class="stage">
+    @switch (step()) {
+      @case (0) {
+        <div class="fx-msg ill-1">
+          <div class="fake-omni">
+            <span class="fx-kind k-url"><fx-icon name="link" [size]="13" [stroke]="2.2" />Enlace</span>
+            <span class="fx-mono fake-text">cap.so<span class="fx-caret" aria-hidden="true"></span></span>
+            <span class="fake-save">Guardar</span>
+          </div>
+          <div class="kinds">
+            <span class="fx-kind k-img">Captura · Ctrl+V</span>
+            <span class="fx-kind k-url">Enlace</span>
+            <span class="fx-kind k-note">Nota</span>
+          </div>
+        </div>
+      }
+      @case (1) {
+        <div class="fx-msg ill-2">
+          <div class="fx-bubble-u fake-q">¿Dónde guardé el link para grabar pantalla?</div>
+          <div class="typing-row">
+            <fx-mark [box]="32" [icon]="16" [radius]="11" [dot]="false" />
+            <div class="fx-bubble-a typing"><span></span><span></span><span></span></div>
+          </div>
+        </div>
+      }
+      @case (2) {
+        <div class="fx-msg ill-3">
+          <div class="fx-bubble-a fake-a">Es Cap, una alternativa open source a Loom <span class="fx-cite is-focus">[1]</span></div>
+          <fx-icon class="arrow" name="arrow-right" [size]="22" [stroke]="2.2" />
+          <div class="fake-ev">
+            <div class="row"><span class="fx-num">[1]</span><span class="fx-badge b-url">URL</span></div>
+            <div class="fx-mono fake-host">cap.so</div>
+            <div class="fake-ok"><fx-icon name="check-circle" [size]="12" [stroke]="2.4" />Cita verificada</div>
+          </div>
+        </div>
+      }
+      @case (3) {
+        <div class="fx-msg ill-4">
+          <span class="fx-kind k-img">Groq · gratis</span><span class="fx-kind k-url">Gemini</span><span class="fx-kind k-auto">OpenAI</span>
+          <span class="fx-kind k-doc">Claude</span><span class="fx-kind k-note">OpenRouter</span><span class="fx-kind k-img">Local · sin internet</span>
+        </div>
+      }
+    }
+  </div>
+
+  <div class="copy">
+    <div class="step-n">Paso {{ step() + 1 }} de {{ dots.length }}</div>
+    <h2 id="fx-wtitle" class="title">{{ cur().title }}</h2>
+    <p class="text">{{ cur().text }}</p>
+  </div>
+
+  <div class="nav">
+    <div class="dots">
+      @for (i of dots; track i) {
+        <button type="button" class="wdot" [class.is-on]="step() === i" [attr.aria-pressed]="step() === i" [attr.aria-label]="'Ir al paso ' + (i + 1)" (click)="step.set(i)"><span></span></button>
+      }
+    </div>
+    <div class="actions">
+      @if (step() > 0) {
+        <button type="button" class="fx-ghost btn" (click)="step.set(step() - 1)">Atrás</button>
+      }
+      @if (!last()) {
+        <button type="button" class="fx-save btn primary" (click)="step.set(step() + 1)">Siguiente<fx-icon name="arrow-right" [size]="15" [stroke]="2.6" /></button>
+      } @else if (desktop) {
+        <button type="button" class="fx-ghost btn" (click)="close.emit()">Después</button>
+        <button type="button" class="fx-save btn primary" (click)="chooseAi()">Elegir mi IA<fx-icon name="arrow-right" [size]="15" [stroke]="2.6" /></button>
+      } @else {
+        <button type="button" class="fx-save btn primary" (click)="close.emit()">Empezar<fx-icon name="arrow-right" [size]="15" [stroke]="2.6" /></button>
+      }
+    </div>
+  </div>
+</div>

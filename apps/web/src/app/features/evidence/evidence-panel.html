@@ -1,0 +1,92 @@
+<div class="fx-full col">
+  <div class="fx-phead">
+    <div class="fx-phead-title">
+      <span class="fx-ico i-mint"><fx-icon name="shield" [size]="17" /></span>
+      <div class="min0">
+        <h2 class="fx-h2">Evidencia y Fuentes</h2>
+        <div class="fx-sub ellipsis">{{ subtitle() }}</div>
+      </div>
+    </div>
+    <div class="head-actions">
+      @if (store.evidence().mode === 'preview') {
+        <button type="button" class="fx-ghost back" (click)="store.previewId.set(null)">
+          <fx-icon name="back" [size]="13" [stroke]="2.4" />Volver
+        </button>
+      }
+      <button type="button" class="fx-iconbtn fx-panelbtn fx-only-desk" (click)="store.toggleEv()" aria-label="Contraer Evidencia" title="Contraer">
+        <fx-icon name="ev-close" [size]="18" [stroke]="1.9" />
+      </button>
+    </div>
+  </div>
+
+  <div class="fx-scroll list">
+    @if (cards().length === 0) {
+      <div class="none">
+        <div class="none-title">Sin fuentes por ahora</div>
+        <div class="none-text">Cuando Franx responda con citas, verás aquí de dónde sacó cada dato.</div>
+      </div>
+    }
+
+    @for (c of cards(); track c.domId) {
+      <article [id]="c.domId" class="ev {{ c.focusCls }}">
+        <div class="ev-head">
+          @if (c.n) { <span class="fx-num">[{{ c.n }}]</span> }
+          @if (c.item) {
+            <span class="fx-badge b-{{ c.item.type }}">{{ badge[c.item.type] }}</span>
+            <span class="ev-title">{{ c.item.title }}</span>
+          } @else {
+            <span class="ev-title gone">Fuente eliminada</span>
+          }
+        </div>
+
+        @if (c.item?.imageUrl) {
+          <div class="shot-wrap">
+            <button type="button" class="shot" (click)="store.lightboxId.set(c.item!.id)" [attr.aria-label]="'Ampliar captura: ' + c.item!.title">
+              <img [src]="c.item!.imageUrl" [alt]="c.item!.title">
+              <span class="zoomtag"><fx-icon name="expand" [size]="12" [stroke]="2.4" />Ampliar</span>
+            </button>
+          </div>
+        }
+
+        <div class="ev-body">
+          <div class="ev-label">{{ c.label }}</div>
+          <div class="ev-text" [class.fx-mono]="c.item?.type === 'note'">{{ c.pre }}@if (c.hl) {<mark class="mark">{{ c.hl }}</mark>}{{ c.post }}</div>
+
+          @if (ai.sees() && !c.n && c.item?.type === 'img' && c.item?.status === 'ready') {
+            <button type="button" class="openurl opendoc" (click)="store.readImage(c.item!.id)" title="La captura se envía a la IA que elegiste">
+              <span class="openurl-host">¿Falta texto o está mal leído?</span>
+              <span class="openurl-cta">Leer con {{ ai.name() }}<fx-icon name="sparkle" [size]="13" [stroke]="2.2" /></span>
+            </button>
+          }
+          @if (c.item?.type === 'doc' && c.item?.imagePath) {
+            <button type="button" class="openurl opendoc" (click)="store.openFile(c.item!)">
+              <span class="fx-mono openurl-host">{{ c.item!.fileName }}</span>
+              <span class="openurl-cta">Abrir documento<fx-icon name="external" [size]="13" [stroke]="2.4" /></span>
+            </button>
+          }
+          @if (c.item?.type === 'url' && c.item?.url) {
+            <a class="openurl" [href]="c.item!.url" target="_blank" rel="noopener noreferrer">
+              <span class="fx-mono openurl-host">{{ host(c.item!.url) }}</span>
+              <span class="openurl-cta">Abrir URL original<fx-icon name="external" [size]="13" [stroke]="2.4" /></span>
+            </a>
+          }
+
+          @if (c.n && c.item) {
+            <div class="verified">
+              <span class="verified-ok"><fx-icon name="check-circle" [size]="14" [stroke]="2.2" />Cita verificada</span>
+              <span class="fx-mono metrics">{{ c.metrics }}</span>
+            </div>
+          }
+        </div>
+      </article>
+    }
+  </div>
+</div>
+
+<div class="fx-rail rail">
+  <button type="button" class="fx-roundbtn rail-open fx-center" (click)="store.toggleEv()" aria-label="Abrir Evidencia" title="Abrir Evidencia">
+    <fx-icon name="ev-open" [size]="18" [stroke]="1.9" />
+  </button>
+  <span class="fx-ico i-mint" title="Evidencia y Fuentes"><fx-icon name="shield" [size]="17" /></span>
+  <span class="rail-text">{{ railText() }}</span>
+</div>

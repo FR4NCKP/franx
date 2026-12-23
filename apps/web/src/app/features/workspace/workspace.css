@@ -1,0 +1,44 @@
+.head { display: grid; grid-template-columns: 280px minmax(0, 1fr) auto; align-items: center; gap: 20px; height: 76px; padding: 0 18px; flex-shrink: 0; }
+.m-mob .head { display: flex; flex-direction: column; align-items: stretch; height: auto; gap: 12px; padding: 18px 14px 12px; padding-top: max(18px, env(safe-area-inset-top)); }
+.brand-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; }
+.brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.min0 { min-width: 0; }
+.brand-name { font-family: var(--font-display); font-size: 24px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.05; }
+
+.actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.actions-desk { gap: 10px; justify-content: flex-end; }
+.round { width: 44px; height: 44px; border-radius: 999px; }
+.seg { display: flex; gap: 2px; padding: 4px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); }
+.m-mob .seg { padding: 3px; }
+.theme-btn { width: 34px; height: 34px; border-radius: 999px; background: transparent; color: var(--text-3); border: 0; transition: all .2s; }
+.m-mob .theme-btn { width: 36px; height: 36px; }
+.theme-btn:hover { color: var(--text); }
+.theme-btn.is-on { background: var(--brand-soft); color: var(--brand-ink); }
+
+.menu { position: relative; }
+.menu-pop { position: absolute; top: calc(100% + 8px); right: 0; z-index: 30; min-width: 230px; padding: 6px; border-radius: var(--blob-1); background: var(--panel); border: 1px solid var(--line-2); box-shadow: 0 18px 44px rgba(10,12,30,.18); }
+.menu-email { padding: 10px 12px 8px; font-size: 12px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.meter-box { display: flex; flex-direction: column; gap: 10px; padding: 2px 12px 12px; border-bottom: 1px solid var(--line); margin-bottom: 6px; }
+.meter-top { display: flex; justify-content: space-between; gap: 10px; font-size: 11.5px; font-weight: 600; color: var(--text-2); margin-bottom: 5px; }
+.bar { height: 8px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--line); overflow: hidden; }
+.fill { display: block; height: 100%; min-width: 6px; border-radius: 999px; background: var(--mint); transition: width .4s var(--ease-sprout); }
+.fill.is-warn { background: var(--rose); }
+.meter-warn { font-size: 11.5px; line-height: 1.45; font-weight: 600; color: var(--rose-ink); }
+.menu-item { width: 100%; height: 44px; padding: 0 12px; display: flex; align-items: center; gap: 10px; border: 0; border-radius: 14px; background: transparent; color: var(--text); font-size: 13px; font-weight: 600; text-align: left; }
+.menu-side { margin-left: auto; font-weight: 500; color: var(--text-3); }
+.menu-item:hover { background: var(--hover); }
+.menu-item:disabled { color: var(--text-2); cursor: progress; }
+
+.dock { display: none; flex-shrink: 0; gap: 6px; margin: 0 12px 12px; margin-bottom: max(12px, env(safe-area-inset-bottom)); padding: 6px; border-radius: 24px; border: 1px solid var(--line); background: var(--dock-bg); box-shadow: var(--shadow); }
+.m-mob .dock { display: flex; }
+.tab { flex: 1; height: 54px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 0; border-radius: 18px; font-size: 11.5px; font-weight: 700; position: relative; background: transparent; color: var(--text-3); transition: all .15s; }
+.tab.is-on { background: var(--brand-soft); color: var(--brand-ink); }
+.tab-badge { position: absolute; top: 5px; right: calc(50% - 24px); min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--mint); color: #04241A; font-size: 10.5px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+
+.toast { position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 40; display: flex; align-items: center; gap: 12px; max-width: calc(100% - 32px); height: 48px; padding: 0 8px 0 18px; border-radius: 999px; background: var(--text); color: var(--panel); box-shadow: 0 16px 40px rgba(10,12,30,.3); font-size: 13px; font-weight: 600; }
+.m-mob .toast { bottom: 96px; }
+.toast-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.toast-wide { height: auto; min-height: 48px; padding: 10px 8px 10px 18px; border-radius: 24px; width: min(560px, calc(100% - 32px)); }
+.toast-wide .toast-text { white-space: normal; line-height: 1.45; }
+.toast-x { width: 32px; height: 32px; border-radius: 999px; border: 0; background: transparent; color: inherit; flex-shrink: 0; opacity: .8; }
+.toast-undo { height: 36px; padding: 0 14px; border-radius: 999px; border: 0; background: var(--brand); color: var(--on-brand); font-size: 12.5px; font-weight: 700; flex-shrink: 0; }

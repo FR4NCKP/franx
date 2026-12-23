@@ -1,0 +1,91 @@
+<div class="backdrop" (click)="ai.open.set(false)"></div>
+<div #box class="box fx-msg" tabindex="-1">
+  <div class="top">
+    <div>
+      <h2 id="fx-ai-title" class="title">Tu IA</h2>
+      <p class="sub">Elige quién responde tus preguntas. Puedes cambiarla cuando quieras.</p>
+    </div>
+    <button type="button" class="fx-ghost x fx-center" (click)="ai.open.set(false)" aria-label="Cerrar Tu IA"><fx-icon name="x" [size]="15" [stroke]="2.4" /></button>
+  </div>
+
+  <div class="cols">
+    <div class="card list" role="group" aria-label="IA disponibles">
+      @for (p of ai.state()?.providers; track p.id) {
+        <button type="button" class="opt" [class.is-on]="picked() === p.id" [attr.aria-pressed]="picked() === p.id" (click)="pick(p.id)">
+          <span class="dot" [class.is-live]="ai.state()?.provider === p.id"></span>
+          <span class="opt-text"><span class="opt-name">{{ p.name }}</span><span class="opt-note">{{ p.note }}</span></span>
+          @if (ai.state()?.provider === p.id) { <span class="tag">En uso</span> } @else if (p.hasKey) { <span class="tag is-soft">Guardada</span> }
+        </button>
+      }
+    </div>
+
+    @if (cur(); as p) {
+      <div class="card detail">
+        <h3 class="name">{{ p.name }}</h3>
+
+        @if (p.id === 'local') {
+          <p class="note is-calm">Nada sale de tu computadora. Puede ser lenta si no tienes tarjeta gráfica.</p>
+          @switch (local()) {
+            @case (null) { <p class="info" role="status">{{ busy() ? 'Buscando Ollama en tu computadora…' : '' }}</p> }
+            @case ('missing') {
+              <p class="info">Funciona con Ollama, un programa gratuito. Descárgalo de su página, instálalo y vuelve aquí.</p>
+              <div class="btns">
+                <button type="button" class="fx-save btn" (click)="ai.openPage('local')">Cómo instalar Ollama<fx-icon name="external" [size]="14" /></button>
+                <button type="button" class="fx-ghost btn" [disabled]="busy()" (click)="checkLocal()">Ya lo instalé</button>
+              </div>
+            }
+            @case ('stopped') {
+              <p class="info">Ollama está instalado, pero no responde. Ábrelo desde el menú de Windows.</p>
+              <div class="btns"><button type="button" class="fx-save btn" [disabled]="busy()" (click)="checkLocal()">Volver a revisar</button></div>
+            }
+            @case ('no-model') {
+              @if (pct() !== null) {
+                <p class="info" role="status">Descargando… {{ pct() }} %</p>
+                <div class="bar"><span [style.width.%]="pct()"></span></div>
+                <div class="btns"><button type="button" class="fx-ghost btn" (click)="cancelPull()">Cancelar</button></div>
+              } @else {
+                <p class="info">Ollama está listo. Falta descargar el modelo que responde: pesa unos 2,5 GB y se baja una sola vez.</p>
+                <div class="btns"><button type="button" class="fx-save btn" (click)="pull()"><fx-icon name="download" [size]="15" />Descargar modelo</button></div>
+              }
+            }
+          }
+        } @else if (p.hasKey && !editing()) {
+          <div class="label">Tu clave</div>
+          <div class="saved">
+            <span class="mask" aria-label="Clave guardada">••••••••••••</span>
+            @if (confirming()) {
+              <button type="button" class="link is-danger" [disabled]="busy()" (click)="remove()">Sí, borrarla</button>
+              <button type="button" class="link" (click)="confirming.set(false)">No</button>
+            } @else {
+              <button type="button" class="link" (click)="editing.set(true)">Cambiar</button>
+              <button type="button" class="link" (click)="confirming.set(true)">Borrar</button>
+            }
+          </div>
+        } @else {
+          <form (submit)="$event.preventDefault(); save()">
+            <label class="label" for="fx-ai-key">Tu clave</label>
+            <input #k id="fx-ai-key" class="field" type="password" autocomplete="off" spellcheck="false" placeholder="Pégala aquí" [value]="key()" (input)="key.set(k.value)" [disabled]="busy()">
+            <p class="note">A esta IA se envían tus preguntas, los fragmentos encontrados y el texto de los enlaces que guardes, para resumirlos. Tus capturas, solo si pides leerlas con IA. Lo demás se queda en tu computadora.</p>
+            <div class="btns">
+              <button type="submit" class="fx-save btn" [disabled]="busy() || !key().trim()">{{ busy() ? 'Comprobando…' : 'Guardar' }}</button>
+              <button type="button" class="fx-ghost btn" (click)="ai.openPage(p.id)">Conseguir mi clave<fx-icon name="external" [size]="14" /></button>
+              @if (editing()) { <button type="button" class="fx-ghost btn" [disabled]="busy()" (click)="editing.set(false); key.set('')">Cancelar</button> }
+            </div>
+          </form>
+        }
+
+        @if (p.models.length && (p.hasKey || local() === 'ready') && !editing()) {
+          <label class="label" for="fx-ai-model">Modelo</label>
+          <div class="select"><select #m id="fx-ai-model" class="field" [disabled]="busy()" (change)="model(m.value)">
+            @for (id of p.models; track id) { <option [value]="id" [selected]="id === p.model">{{ id }}{{ id === p.recommended ? ' (recomendado)' : '' }}</option> }
+          </select><fx-icon name="chevron-down" [size]="16" /></div>
+          @if (p.id !== 'local') { <p class="note">A esta IA se envían tus preguntas, los fragmentos encontrados y el texto de los enlaces que guardes, para resumirlos. Tus capturas, solo si pides leerlas con IA. Lo demás se queda en tu computadora.</p> }
+          @if (!active()) { <div class="btns"><button type="button" class="fx-save btn" [disabled]="busy()" (click)="use()">Usar {{ p.name }}</button></div> }
+        }
+
+        @if (error()) { <p class="msg is-bad" role="alert"><fx-icon name="alert" [size]="16" />{{ error() }}</p> }
+        @if (ok()) { <p class="msg is-ok" role="status"><fx-icon name="check-circle" [size]="16" />{{ ok() }}</p> }
+      </div>
+    }
+  </div>
+</div>

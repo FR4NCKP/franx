@@ -1,0 +1,133 @@
+<div class="fx-phead head">
+  <div class="fx-phead-title">
+    <span class="fx-ico i-brand"><fx-icon name="chat" [size]="17" /></span>
+    <div>
+      <h2 class="fx-h2">Preguntar a Franx</h2>
+      @if (desktop && ai.name()) {
+        <div class="fx-sub">Responde {{ ai.name() }} · <button type="button" class="ai-link" (click)="ai.open.set(true)">Cambiar</button></div>
+      } @else {
+        <div class="fx-sub">Busco en tus capturas, links y notas</div>
+      }
+    </div>
+  </div>
+  <div class="head-actions">
+    <div class="hist">
+      <button type="button" class="fx-ghost hist-btn fx-center" (click)="historyOpen.set(!historyOpen())" aria-haspopup="menu"
+        [attr.aria-expanded]="historyOpen()" aria-label="Conversaciones anteriores" title="Conversaciones anteriores">
+        <fx-icon name="history" [size]="16" [stroke]="2.1" />
+      </button>
+      @if (historyOpen()) {
+        <div class="hist-pop fx-msg" role="menu" aria-label="Conversaciones anteriores">
+          <div class="hist-title">Conversaciones anteriores</div>
+          @for (c of store.conversations(); track c.id) {
+            <div class="hist-row" [class.is-on]="store.conversationId() === c.id">
+              <button type="button" class="hist-open" role="menuitem" (click)="open(c.id)">
+                <span class="hist-name">{{ c.title }}</span>
+                <span class="hist-when">{{ when(c.updatedAt) }}</span>
+              </button>
+              <button type="button" class="hist-del fx-center" (click)="store.deleteConversation(c.id)" [attr.aria-label]="'Borrar conversación ' + c.title" title="Borrar">
+                <fx-icon name="trash" [size]="13" />
+              </button>
+            </div>
+          } @empty {
+            <div class="hist-empty">Todavía no hay conversaciones guardadas.</div>
+          }
+        </div>
+      }
+    </div>
+    <button type="button" class="fx-ghost fx-pillbtn" (click)="store.newConversation(); historyOpen.set(false)">
+      <fx-icon name="plus" [size]="14" [stroke]="2.2" />
+      <span class="fx-hide-mob">Nueva conversación</span><span class="fx-only-mob">Nueva</span>
+    </button>
+  </div>
+</div>
+
+<div #scroller class="fx-scroll thread" aria-live="polite">
+  @if (views().length === 0 && !store.thinking()) {
+    <div class="hello">
+      <div class="hello-ico"><fx-icon name="sparkle" [size]="26" /></div>
+      <div class="hello-title">¿Qué quieres recordar hoy?</div>
+      <div class="hello-text">Pregúntame por cualquier cosa que hayas guardado. Te respondo con citas para que puedas verificarlas.</div>
+    </div>
+  }
+
+  @for (v of views(); track v.m.id) {
+    @if (v.m.role === 'user') {
+      <div class="fx-msg user">
+        <div class="fx-bubble-u bubble-u">{{ v.m.content }}</div>
+        <span class="stamp">Tú · {{ v.time }}</span>
+      </div>
+    } @else {
+      <div class="fx-msg ai">
+        <fx-mark />
+        <div class="ai-body">
+          <div class="ai-meta">
+            <span class="ai-name">Franx</span>
+            <span class="stamp">{{ meta(v.m) }} · {{ v.time }}</span>
+          </div>
+          <div class="fx-bubble-a bubble-a">
+            <p class="answer">
+              @for (sg of v.segs; track $index) {
+                @switch (sg.kind) {
+                  @case ('text') { <span>{{ sg.text }}</span> }
+                  @case ('code') { <code class="fx-code">{{ sg.text }}</code> }
+                  @case ('cite') {
+                    <button type="button" class="fx-cite" [class.is-focus]="citeFocused(v.active, sg.n)" [attr.aria-label]="'Ver fuente ' + sg.n"
+                      (mouseenter)="store.enterCite(v.m.id, sg.n)" (mouseleave)="store.leaveCite()"
+                      (focus)="store.enterCite(v.m.id, sg.n)" (blur)="store.leaveCite()"
+                      (click)="store.pinCite(v.m.id, sg.n)">[{{ sg.n }}]</button>
+                  }
+                }
+              }
+              @if (v.m.streaming) { <span class="fx-caret" aria-hidden="true"></span> }
+            </p>
+          </div>
+          @if (v.m.sources.length && !v.m.streaming) {
+            <button type="button" class="srcbtn" [class.is-on]="v.active" (click)="store.showSources(v.m.id)">
+              <fx-icon name="shield" [size]="13" [stroke]="2.2" />
+              {{ v.active ? 'Fuentes en el panel' : 'Ver ' + plural(v.m.sources.length) }}
+            </button>
+          }
+        </div>
+      </div>
+    }
+  }
+
+  @if (store.thinking()) {
+    <div class="fx-msg ai">
+      <fx-mark class="fx-pulse" [dot]="false" />
+      <div class="fx-bubble-a bubble-a steps" role="status">
+        @for (st of steps(); track $index) {
+          <div class="step {{ st.cls }}"><span class="dot"></span><span>{{ st.label }}</span></div>
+        }
+      </div>
+    </div>
+  }
+</div>
+
+@if (store.suggestions().length) {
+  <div class="chips">
+    <span class="chips-label">Prueba con</span>
+    @for (s of store.suggestions(); track s) {
+      <button type="button" class="chip" [disabled]="store.busy()" (click)="send(s)">{{ s }}</button>
+    }
+  </div>
+}
+
+@if (ai.missing()) {
+  <div class="no-ai">
+    <span>Todavía no elegiste una IA: te muestro los fragmentos que encuentre.</span>
+    <button type="button" class="fx-ghost fx-pillbtn" (click)="ai.open.set(true)"><fx-icon name="sparkle" [size]="14" />Elegir mi IA</button>
+  </div>
+}
+
+<div class="ask-wrap">
+  <div class="ask">
+    <label for="fx-ask" class="sr-only">Pregunta a Franx</label>
+    <input #q id="fx-ask" class="fx-input ask-input" type="text" autocomplete="off" [value]="question()" (input)="question.set(q.value)"
+      (keydown.enter)="$event.preventDefault(); send()" placeholder="Pregúntame lo que sea sobre lo que guardaste…">
+    <button type="button" class="send fx-center" (click)="send()" aria-label="Enviar pregunta">
+      <fx-icon name="send" [size]="18" [stroke]="2.5" />
+    </button>
+  </div>
+</div>

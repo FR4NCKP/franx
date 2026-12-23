@@ -1,0 +1,106 @@
+{
+  "name": "franx",
+  "productName": "Franx",
+  "version": "1.0.0",
+  "description": "Franx, tu segundo cerebro, en tu computadora",
+  "private": true,
+  "type": "module",
+  "main": "build/main.js",
+  "scripts": {
+    "check": "tsc --noEmit",
+    "test": "node --test \"test/*.test.ts\"",
+    "build:ui": "cd ../web && npx ng build --configuration desktop",
+    "build:app": "tsc",
+    "build": "npm run build:app && npm run build:ui",
+    "start": "electron .",
+    "installer": "npm run build && electron-builder --win nsis --x64 --publish never"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.25.0",
+    "@huggingface/tokenizers": "0.3.0",
+    "fflate": "0.8.4",
+    "htmlparser2": "12.0.0",
+    "onnxruntime-node": "1.31.1",
+    "unpdf": "3.1.0",
+    "yauzl": "3.4.0",
+    "yazl": "3.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.2",
+    "@types/yauzl": "3.4.0",
+    "@types/yazl": "3.3.1",
+    "electron": "45.3.2",
+    "electron-builder": "26.18.0",
+    "typescript": "6.0.3"
+  },
+  "author": "Franck Panduro",
+  "build": {
+    "appId": "com.franx.app",
+    "productName": "Franx",
+    "copyright": "Franck Panduro",
+    "directories": {
+      "output": "dist"
+    },
+    "electronDist": "node_modules/electron/dist",
+    "electronLanguages": [
+      "es",
+      "es-419",
+      "en-US"
+    ],
+    "npmRebuild": false,
+    "files": [
+      "build/**/*",
+      "!**/*.map",
+      "!node_modules/**/*.{ts,mts,cts}",
+      "!node_modules/onnxruntime-node/bin/napi-v6/{darwin,linux}/**",
+      "!node_modules/onnxruntime-node/bin/napi-v6/win32/arm64/**",
+      "!node_modules/onnxruntime-node/bin/napi-v6/win32/x64/{DirectML,dxcompiler,dxil}.dll"
+    ],
+    "extraResources": [
+      {
+        "from": "../web/dist/desktop/browser",
+        "to": "ui"
+      },
+      {
+        "from": "models/minilm",
+        "to": "models/minilm"
+      },
+      {
+        "from": "AVISOS.txt",
+        "to": "AVISOS.txt"
+      },
+      {
+        "from": "../web/dist/desktop/3rdpartylicenses.txt",
+        "to": "LICENCIAS-INTERFAZ.txt"
+      }
+    ],
+    "electronFuses": {
+      "runAsNode": false,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "onlyLoadAppFromAsar": true,
+      "enableEmbeddedAsarIntegrityValidation": true
+    },
+    "win": {
+      "icon": "../web/public/icons/icon-512.png",
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": false,
+      "allowToChangeInstallationDirectory": true,
+      "deleteAppDataOnUninstall": false,
+      "installerLanguages": [
+        "es_ES"
+      ],
+      "language": "3082",
+      "shortcutName": "Franx",
+      "createDesktopShortcut": true,
+      "runAfterFinish": true,
+      "artifactName": "Franx-Instalador.exe",
+      "uninstallDisplayName": "Franx",
+      "packElevateHelper": false
+    }
+  }
+}

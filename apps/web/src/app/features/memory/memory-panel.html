@@ -1,0 +1,127 @@
+<div class="fx-full col">
+  <div class="fx-phead">
+    <div class="fx-phead-title">
+      <span class="fx-ico i-sun"><fx-icon name="layers" [size]="17" /></span>
+      <div>
+        <h2 class="fx-h2">Mi Memoria</h2>
+        <div class="fx-sub">{{ store.visibleItems().length }} de {{ store.items().length }} recuerdos</div>
+      </div>
+    </div>
+    <div class="head-actions">
+      <span class="recent">Recientes</span>
+      <button type="button" class="fx-iconbtn fx-panelbtn fx-only-desk" (click)="store.toggleMem()" aria-label="Contraer Mi Memoria" title="Contraer">
+        <fx-icon name="mem-close" [size]="18" [stroke]="1.9" />
+      </button>
+    </div>
+  </div>
+
+  <div class="filters-wrap">
+    <div class="filterbar" role="group" aria-label="Filtrar memoria por tipo">
+      @for (f of filters(); track f.key) {
+        <button type="button" class="pill" [class.is-on]="store.filter() === f.key" [attr.aria-pressed]="store.filter() === f.key" (click)="store.filter.set(f.key)">
+          {{ f.label }}<span class="fx-mono count">{{ f.count }}</span>
+        </button>
+      }
+    </div>
+  </div>
+
+  <div class="fx-scroll list">
+    @if (store.loadError(); as err) {
+      <div class="none">
+        <div class="none-title">{{ err }}</div>
+        <div class="none-text">{{ desktop ? 'Cierra Franx y vuelve a abrirlo. Tus recuerdos siguen en tu computadora.' : 'Revisa tu conexión. Si el proyecto de Supabase estuvo una semana sin uso, reactívalo desde su panel.' }}</div>
+        <button type="button" class="fx-ghost sample" (click)="store.load()">Reintentar</button>
+      </div>
+    } @else if (store.items().length === 0 && store.loading()) {
+      <div class="none fx-pulse"><div class="none-text">Cargando tu memoria…</div></div>
+    } @else if (store.items().length === 0) {
+      <div class="empty fx-msg">
+        <div class="empty-ico"><fx-icon name="layers" [size]="28" /></div>
+        <div class="empty-title">Tu memoria está vacía</div>
+        <div class="empty-text">Guarda tu primer recuerdo: pega una captura o un link en la barra de arriba.</div>
+        <div class="empty-kbd"><span class="fx-kbd">Ctrl</span>+<span class="fx-kbd">V</span><span class="kbd-hint">para pegar una captura</span></div>
+      </div>
+    } @else if (store.visibleItems().length === 0) {
+      <div class="none">
+        <div class="none-title">Nada por aquí todavía</div>
+        <div class="none-text">Guarda algo con la barra de arriba o cambia el filtro.</div>
+      </div>
+    }
+
+    @for (it of store.visibleItems(); track it.id) {
+      @let n = store.cited().get(it.id);
+      <div class="card" [class.is-sel]="store.previewId() === it.id" [class.is-cited]="!!n" [class.fx-new]="store.newId() === it.id">
+        <button type="button" class="open" (click)="store.openItem(it.id)" [attr.aria-label]="'Abrir ' + it.title">
+          @if (it.imageUrl) {
+            <img class="thumb" [src]="it.imageUrl" alt="" loading="lazy" decoding="async">
+          } @else {
+            <span class="thumb t-{{ it.type }} fx-center"><fx-icon [name]="(it.type === 'url' ? 'link' : it.type === 'doc' ? 'file' : 'terminal')" [size]="20" /></span>
+          }
+          <span class="info">
+            <span class="meta">
+              <span class="fx-badge b-{{ it.type }}">{{ badge[it.type] }}</span>
+              <span class="when">{{ when(it) }}</span>
+              @switch (it.status) {
+                @case ('indexing') { <span class="state st-index fx-pulse">indexando…</span> }
+                @case ('pending') { <span class="state st-wait" [title]="it.error === 'quota' ? 'Cuota gratis de hoy agotada: se procesa después de las 19:00' : (it.error || 'Se procesa la próxima vez que abras Franx')">en espera</span> }
+              }
+              @if (n) { <span class="fx-mono cited">citado [{{ n }}]</span> }
+            </span>
+            <span class="title">{{ it.title }}</span>
+            <span class="snippet" [class.fx-mono]="it.type === 'note'">{{ snippet(it) }}</span>
+          </span>
+        </button>
+        @if (it.status === 'error') {
+          <button type="button" class="retry" (click)="store.retry(it.id)" [attr.aria-label]="'Reintentar ' + it.title" [title]="it.error ?? ''">
+            <fx-icon name="alert" [size]="12" [stroke]="2.4" />error, reintentar
+          </button>
+        }
+        @if (store.notebooks().length > 1) {
+          <button type="button" class="mv fx-center" (click)="moveFor.set(moveFor() === it.id ? null : it.id)" aria-haspopup="menu"
+            [attr.aria-expanded]="moveFor() === it.id" [attr.aria-label]="'Mover ' + it.title + ' a otro cuaderno'" title="Mover a…">
+            <fx-icon name="move" [size]="14" />
+          </button>
+          @if (moveFor() === it.id) {
+            <div class="mv-pop fx-msg" role="menu">
+              <div class="mv-label">Mover a…</div>
+              @for (nb of otherNotebooks(); track nb.id) {
+                <button type="button" class="mv-row" role="menuitem" (click)="moveFor.set(null); store.moveItem(it.id, nb.id)">
+                  <fx-icon name="book" [size]="14" /><span>{{ nb.name }}</span>
+                </button>
+              }
+            </div>
+          }
+        }
+        <button type="button" class="del fx-center" (click)="store.deleteItem(it.id)" [attr.aria-label]="'Eliminar ' + it.title" title="Eliminar">
+          <fx-icon name="trash" [size]="14" />
+        </button>
+      </div>
+    }
+
+    @if (store.hasMore() && store.filter() === 'all') {
+      <button type="button" class="fx-ghost more" (click)="store.loadMore()" [disabled]="store.loading()">
+        {{ store.loading() ? 'Cargando…' : 'Cargar más recuerdos' }}
+      </button>
+    }
+  </div>
+</div>
+
+<div class="fx-rail rail">
+  <button type="button" class="fx-roundbtn rail-open fx-center" (click)="store.toggleMem()" aria-label="Abrir Mi Memoria" title="Abrir Mi Memoria">
+    <fx-icon name="mem-open" [size]="18" [stroke]="1.9" />
+  </button>
+  <span class="fx-ico i-sun" title="Mi Memoria"><fx-icon name="layers" [size]="17" /></span>
+  <span class="rail-count">{{ store.items().length }}</span>
+  <div class="fx-scroll rail-list">
+    @for (it of store.items(); track it.id) {
+      <button type="button" class="fx-railitem rail-item" [class.is-sel]="store.previewId() === it.id" [class.is-cited]="store.cited().has(it.id)"
+        [class.fx-new]="store.newId() === it.id" (click)="store.openItem(it.id)" [attr.aria-label]="'Abrir ' + it.title" [title]="it.title">
+        @if (it.imageUrl) {
+          <img [src]="it.imageUrl" alt="" loading="lazy" decoding="async">
+        } @else {
+          <span class="t-{{ it.type }} fx-center fill"><fx-icon [name]="(it.type === 'url' ? 'link' : it.type === 'doc' ? 'file' : 'terminal')" [size]="18" /></span>
+        }
+      </button>
+    }
+  </div>
+</div>

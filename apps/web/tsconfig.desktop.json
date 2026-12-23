@@ -1,0 +1,6 @@
+/* App instalada: parte de main.ts, así no revisa los archivos de Supabase que se reemplazan. */
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "types": [] },
+  "files": ["src/main.ts"]
+}

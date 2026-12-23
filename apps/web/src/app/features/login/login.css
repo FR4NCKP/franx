@@ -1,0 +1,27 @@
+:host { display: flex; align-items: center; justify-content: center; height: 100vh; height: 100dvh; padding: 16px; background: var(--bg); overflow-y: auto; }
+.card { width: 100%; max-width: 440px; padding: 32px 28px 28px; border-radius: 36px 30px 38px 28px / 30px 38px 28px 36px; background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); }
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand-name { font-family: var(--font-display); font-size: 24px; font-weight: 600; }
+.title { margin: 28px 0 0; font-family: var(--font-display); font-size: 30px; font-weight: 500; line-height: 1.15; }
+.text { margin: 8px 0 0; font-size: 14px; line-height: 1.6; color: var(--text-2); overflow-wrap: anywhere; }
+.form { margin-top: 22px; }
+.field { display: flex; align-items: center; gap: 8px; height: 54px; padding: 0 7px 0 18px; border-radius: 999px; background: var(--panel-2); border: 1.5px solid var(--line-2); transition: border-color .2s, box-shadow .2s; }
+.field:focus-within { border-color: var(--brand); box-shadow: 0 0 0 4px var(--brand-soft), 0 10px 34px rgba(79,107,74,.22); }
+.input { flex: 1; min-width: 0; height: 100%; font-size: 14px; font-weight: 500; }
+.go { height: 42px; padding: 0 16px; border: 0; border-radius: 999px; display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 700; white-space: nowrap; flex-shrink: 0; }
+.go:disabled { opacity: .7; cursor: default; }
+.msg { margin: 12px 4px 0; font-size: 12.5px; font-weight: 600; color: var(--danger-ink); }
+.sent { text-align: left; }
+
+.sent .title { margin-top: 18px; }
+.again { margin-top: 20px; height: 44px; padding: 0 18px; border-radius: 999px; font-size: 13px; font-weight: 700; }
+@media (max-width: 420px) {
+  .card { padding: 26px 18px 20px; border-radius: 26px; }
+  .field { flex-direction: column; height: auto; padding: 8px; border-radius: 26px; align-items: stretch; }
+  .input { height: 44px; padding: 0 10px; }
+  .go { justify-content: center; }
+}
+.code:not(:placeholder-shown) { letter-spacing: .25em; font-size: 17px; }
+.code::placeholder { font-family: var(--font-body); letter-spacing: 0; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; }
+.sent .title { margin-top: 28px; }

@@ -1,0 +1,119 @@
+<div class="fx-app {{ modeCls() }}">
+  <header class="head">
+    <div class="brand-row">
+      <div class="brand">
+        <fx-mark [box]="42" [icon]="24" [radius]="14" [glow]="true" />
+        <div class="min0">
+          <div class="brand-name">Franx</div>
+          <fx-notebook-picker />
+        </div>
+      </div>
+      <div class="fx-only-mob actions">
+        <ng-container [ngTemplateOutlet]="headActions" />
+        @if (desktop) { <fx-window-buttons /> }
+      </div>
+    </div>
+
+    <fx-omnibox />
+
+    <div class="fx-only-desk actions actions-desk">
+      <ng-container [ngTemplateOutlet]="headActions" />
+      @if (desktop) { <fx-window-buttons /> }
+    </div>
+  </header>
+
+  <ng-template #headActions>
+    <button type="button" class="fx-roundbtn round fx-center" (click)="openWelcome()" aria-label="Ver la bienvenida" title="Cómo funciona Franx">
+      <fx-icon name="help" [size]="18" />
+    </button>
+    <div class="seg" role="group" aria-label="Tema">
+      <button type="button" class="theme-btn fx-center" [class.is-on]="theme.theme() === 'light'" [attr.aria-pressed]="theme.theme() === 'light'"
+        (click)="theme.set('light')" aria-label="Modo claro" title="Modo claro">
+        <fx-icon name="sun" [size]="17" />
+      </button>
+      <button type="button" class="theme-btn fx-center" [class.is-on]="theme.theme() === 'dark'" [attr.aria-pressed]="theme.theme() === 'dark'"
+        (click)="theme.set('dark')" aria-label="Modo oscuro" title="Modo oscuro">
+        <fx-icon name="moon" [size]="16" />
+      </button>
+    </div>
+    <div class="menu">
+      <button type="button" class="fx-roundbtn round fx-center" (click)="toggleMenu()" aria-haspopup="menu"
+        [attr.aria-expanded]="menuOpen()" aria-label="Menú de la cuenta" title="Cuenta">
+        <fx-icon name="more" [size]="18" />
+      </button>
+      @if (menuOpen()) {
+        <div class="menu-pop fx-msg" role="menu">
+          <div class="menu-email">{{ desktop ? 'Guardado en esta computadora' : auth.email() }}</div>
+          <div class="meter-box">
+            @for (m of meters(); track m.label) {
+              <div class="meter">
+                <div class="meter-top"><span>{{ m.label }}</span><span class="fx-mono">{{ m.text }}</span></div>
+                <div class="bar" role="meter" [attr.aria-label]="m.label" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="m.pct">
+                  <span class="fill" [class.is-warn]="m.warn" [style.width.%]="m.pct"></span>
+                </div>
+              </div>
+            }
+            @if (lowSpace()) { <div class="meter-warn">{{ desktop ? 'A tu disco le queda poco espacio.' : 'Te queda poco espacio: exporta o borra lo que no uses.' }}</div> }
+          </div>
+          @if (desktop) {
+          <button type="button" class="menu-item" role="menuitem" (click)="openAi()">
+            <fx-icon name="sparkle" [size]="16" />Tu IA<span class="menu-side">{{ ai.name() || 'Sin elegir' }}</span>
+          </button>
+          }
+          <button type="button" class="menu-item" role="menuitem" (click)="exportMemory()" [disabled]="exporting() || importing()">
+            <fx-icon name="download" [size]="16" />{{ exporting() ?? 'Exportar mi memoria' }}
+          </button>
+          @if (desktop) {
+          <button type="button" class="menu-item" role="menuitem" (click)="importMemory()" [disabled]="exporting() || importing()">
+            <fx-icon name="upload" [size]="16" />{{ importing() ?? 'Importar una memoria' }}
+          </button>
+          } @else {
+          <button type="button" class="menu-item" role="menuitem" (click)="signOut()">
+            <fx-icon name="logout" [size]="16" />Cerrar sesión
+          </button>
+          }
+        </div>
+      }
+    </div>
+  </ng-template>
+
+  <main class="fx-body">
+    <fx-memory-panel />
+    <fx-chat-panel />
+    <fx-evidence-panel />
+  </main>
+
+  <nav class="dock" aria-label="Secciones">
+    @for (t of tabs; track t.key) {
+      <button type="button" class="tab" [class.is-on]="store.tab() === t.key" [attr.aria-pressed]="store.tab() === t.key" (click)="store.tab.set(t.key)">
+        <fx-icon [name]="t.icon" [size]="20" />
+        <span>{{ t.label }}</span>
+        @if (t.key === 'ev' && store.sourceCount()) {
+          <span class="tab-badge" [attr.aria-label]="store.sourceCount() + ' fuentes'">{{ store.sourceCount() }}</span>
+        }
+      </button>
+    }
+  </nav>
+
+  @if (store.undoItem(); as gone) {
+    <div class="toast fx-msg" role="status">
+      <span class="toast-text">Eliminaste “{{ gone.title }}”</span>
+      <button type="button" class="toast-undo" (click)="store.undoDelete()">Deshacer</button>
+    </div>
+  } @else if (store.notice(); as msg) {
+    <div class="toast toast-wide fx-msg" role="alert">
+      <span class="toast-text">{{ msg }}</span>
+      <button type="button" class="toast-x fx-center" (click)="store.notice.set(null)" aria-label="Cerrar aviso"><fx-icon name="x" [size]="14" [stroke]="2.4" /></button>
+    </div>
+  }
+
+  @if (store.welcome()) {
+    <fx-welcome (close)="store.closeWelcome()" />
+  }
+
+  @if (ai.open()) { <fx-ai-panel /> }
+
+  @if (lightboxItem(); as lb) {
+    <fx-lightbox [item]="lb" (close)="store.lightboxId.set(null)" />
+  }
+</div>
