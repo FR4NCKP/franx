@@ -66,7 +66,7 @@ export async function readPage(raw: string, { signal, online = () => true, trust
       const type = res.headers['content-type'] ?? 'text/html';
       if (!/^(text\/html|text\/plain|application\/xhtml)/i.test(type)) {
         res.destroy();
-        throw new UserError('Ese enlace es un archivo, no una página. Descárgalo y guárdalo como captura o documento.');
+        throw new UserError('Ese enlace es un archivo, no una página. Descárgalo y guárdalo como imagen o documento.');
       }
       const body = decode(await collect(res), type);
       const page = /^text\/plain/i.test(type) ? { title: '', description: '', text: clean(body) } : parseHtml(body);

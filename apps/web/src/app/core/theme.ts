@@ -26,7 +26,8 @@ export class ThemeService {
     });
   }
 
-  set(t: Theme): void {
+  toggle(): void {
+    const t: Theme = this.theme() === 'dark' ? 'light' : 'dark';
     this.choice.set(t);
     writePref('franx-theme', t);
   }

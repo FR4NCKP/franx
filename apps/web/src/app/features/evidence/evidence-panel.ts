@@ -53,7 +53,7 @@ export class EvidencePanel {
     if (idx < 0 && chunk) { text = chunk; quote = span; idx = text.indexOf(span); }
     let label = 'Fragmento recuperado';
     if (!item) label = 'Fragmento citado';
-    else if (item.type === 'img') label = item.status === 'indexing' ? 'OCR en proceso…' : item.content || item.status !== 'ready' ? 'Texto extraído con OCR' : 'No encontré texto en esta captura';
+    else if (item.type === 'img') label = item.status === 'indexing' ? 'OCR en proceso…' : item.content || item.status !== 'ready' ? 'Texto extraído con OCR' : 'No encontré texto en esta imagen';
     else if (item.type === 'doc') label = item.status === 'indexing' ? 'Leyendo el documento…' : 'Texto del documento';
     else if (!n) label = item.type === 'url' ? (this.desktop ? 'Contenido del enlace' : 'Resumen del enlace') : 'Contenido de la nota';
     return {

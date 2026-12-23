@@ -30,6 +30,18 @@ try {
   await app.click('Cerrar Tu IA');
   await app.until(`!document.querySelector('fx-ai-panel')`);
 
+  // Abre en los cuadernos: nada se carga ni se puede guardar hasta elegir uno.
+  assert.ok(await app.js(`${body('Tus cuadernos')} && !document.querySelector('fx-omnibox')`));
+  await app.shot('1d-cuadernos');
+  const dark = `document.documentElement.classList.contains('th-dark')`;
+  const was = await app.js(dark);
+  await app.click('Cambiar a modo');
+  await app.until(`${dark} !== ${was}`);
+  await app.shot('1e-cuadernos-otro-modo');
+  await app.click('Cambiar a modo');
+  await app.until(`${dark} === ${was}`);
+  await app.enter('General');
+
   await app.type('#fx-draft', 'El casero dijo que el alquiler sube a 950 soles desde marzo');
   await app.type('#fx-draft', 'La reunión con Tomás quedó para el lunes a las 4');
   await app.until(`document.querySelectorAll('fx-memory-panel button').length > 0 && ${body('950 soles')} && ${body('Tomás')}`);
@@ -92,6 +104,7 @@ try {
   await app.drop('foto.png', 'image/png', PHOTO);
   await app.ready('Cita con la dentista Rojas');
   await app.shot('9-recuerdos');
+  assert.ok(await app.js(`!/captura/i.test(document.body.innerText + document.querySelector('#fx-draft').placeholder)`), 'dice imágenes, no capturas');
 
   const chats = fake.state.chats.length;
   await app.js(`${card('Cita con la dentista')}.querySelector('.open').click()`);
@@ -129,7 +142,29 @@ try {
   assert.match(fake.state.chats.at(-1)!.body.messages[1].content[1].image_url.url, /^data:image\/jpeg;base64,\/9j/);
   await app.js(`franx.call('ai.choose', { provider: 'groq' })`);
 
-  await app.js(`franx.call('notebooks.create', { name: 'Universidad' })`);
+  // Vuelve a los cuadernos, crea uno (entra solo), y desde ahí renombra y borra.
+  await app.click('Volver a tus cuadernos');
+  await app.until(body('5 recuerdos'));
+  await app.click('Nuevo cuaderno');
+  await app.type('#fx-nb-new', 'Universidad');
+  await app.until(`!!document.querySelector('fx-omnibox') && ${body('Tu memoria está vacía')}`);
+  await app.click('Volver a tus cuadernos');
+  await app.click('Nuevo cuaderno');
+  await app.type('#fx-nb-new', 'Trabjo');
+  await app.until(`!!document.querySelector('fx-omnibox')`);
+  await app.click('Volver a tus cuadernos');
+  await app.click('Opciones de Trabjo');
+  await app.shot('14-menu-cuaderno');
+  await app.click('Cambiar nombre');
+  await app.js(`document.querySelector('fx-notebook-home .input').select()`);
+  await app.type('fx-notebook-home .input', 'Trabajo');
+  await app.until(`${body('Trabajo')} && !${body('Trabjo')}`);
+  await app.shot('15-cuadernos');
+  await app.js(`window.confirm = (m) => { window.asked = m; return true; }`);
+  await app.click('Opciones de Trabajo');
+  await app.click('Borrar');
+  await app.until(`!${body('Trabajo')} && window.asked.includes('0 recuerdos y 0 conversaciones')`);
+  await app.enter('General');
   await app.click('Menú de la cuenta');
   await app.until(body('libres'));
   assert.ok(!(await app.js(body('Cerrar sesión'))), 'no hay sesión que cerrar');
@@ -174,6 +209,8 @@ try {
   t = Date.now();
   await app.open();
   console.log('segunda vez abre en ms:', Date.now() - t);
+  await app.until(body('Universidad'));
+  await app.enter('General');
   await app.until(body('950 soles'));
   assert.ok(!(await app.js(body('Tomás'))), 'la nota eliminada no vuelve');
   await app.until(`[...document.querySelectorAll('.card .thumb')].some((i) => i.naturalWidth === 900)`);

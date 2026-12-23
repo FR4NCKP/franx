@@ -15,6 +15,7 @@ try {
   assert.equal(await app.js(`franx.window('state')`), true, 'a pantalla completa');
   await app.click('Cerrar bienvenida');
   await app.until(`!document.querySelector('fx-welcome')`);
+  await app.enter('General');
   await app.type('#fx-draft', 'El casero dijo que el alquiler sube a 950 soles desde marzo');
   await app.drop('Horario_de_clases.docx', '', WORD);
   await app.drop('foto.png', 'image/png', PHOTO);
@@ -32,6 +33,7 @@ try {
   t = Date.now();
   await app.open();
   console.log('segunda vez abre en ms:', Date.now() - t);
+  await app.enter('General');
   await app.until(`${body('950 soles')} && ${body('dentista Rojas')}`);
   await app.close();
   console.log('INSTALADA BIEN', readdirSync(data).filter((f) => /franx|archivos/.test(f)).join(' '));

@@ -9,7 +9,7 @@ const BUCKET = 'captures';
 @Injectable({ providedIn: 'root' })
 export class NotebookRepo {
   async list(): Promise<Notebook[]> {
-    const { data, error } = await supabase.from('notebooks').select('id, name, created_at').order('created_at', { ascending: true });
+    const { data, error } = await supabase.from('notebooks').select('id, name, created_at, items(count)').order('created_at', { ascending: true });
     if (error) throw new ApiError(500, 'No pude cargar tus cuadernos');
     return (data ?? []).map(toNotebook);
   }
@@ -57,6 +57,6 @@ function clean(name: string): string {
   return name.trim().replace(/\s+/g, ' ').slice(0, 60);
 }
 
-function toNotebook(r: { id: string; name: string; created_at: string }): Notebook {
-  return { id: r.id, name: r.name, createdAt: Date.parse(r.created_at) };
+function toNotebook(r: { id: string; name: string; created_at: string; items?: { count: number }[] }): Notebook {
+  return { id: r.id, name: r.name, createdAt: Date.parse(r.created_at), items: r.items?.[0]?.count ?? 0 };
 }

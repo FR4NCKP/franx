@@ -7,7 +7,7 @@ export interface AskEvents { meta(e: { conversationId: string; sources: Source[]
 
 const NO_RESULTS = 'No encontré nada sobre eso en tu memoria todavía. Guárdalo con la barra de arriba y vuelve a preguntarme.';
 const QUOTE_MAX = 280;
-const TYPE_LABEL: Record<string, string> = { img: 'captura', url: 'enlace', note: 'nota', doc: 'documento' };
+const TYPE_LABEL: Record<string, string> = { img: 'imagen', url: 'enlace', note: 'nota', doc: 'documento' };
 
 const SYSTEM = [
   'Eres Franx, el segundo cerebro personal del usuario. Respondes sus preguntas usando SOLO las fuentes de su memoria que se te entregan.',

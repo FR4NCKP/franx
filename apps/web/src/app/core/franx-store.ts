@@ -16,7 +16,7 @@ export interface EvidenceEntry {
 }
 
 export const QUOTA_MSG = 'Franx llegó a su límite gratuito de hoy. Tus recuerdos están guardados y se procesarán después de las 19:00.';
-const DEFAULT_IMG_TITLE = 'Captura pegada';
+const DEFAULT_IMG_TITLE = 'Imagen pegada';
 const POLL_MS = 2500;
 const POLL_GIVE_UP_MS = 3 * 60_000;
 const STALE_INDEXING_MS = 3 * 60_000;
@@ -50,6 +50,8 @@ export class FranxStore {
   readonly notebook = computed(() => this.notebooks().find((n) => n.id === this.notebookId()) ?? null);
 
   // ----- Interfaz -----
+  /** Pantalla inicial con todos los cuadernos: Franx siempre abre ahí. */
+  readonly home = signal(true);
   readonly filter = signal<Filter>('all');
   readonly tab = signal<Tab>('chat');
   readonly activeMsgId = signal<string | null>(null);
@@ -137,7 +139,7 @@ export class FranxStore {
 
   // ===== Memoria =====
 
-  /** Al entrar: elige el cuaderno (el último abierto, o el primero; si no hay, crea "General") y lo carga. */
+  /** Trae los cuadernos (si no hay, crea "General") y vuelve a cargar el que esté abierto. */
   async load(): Promise<void> {
     this.loading.set(true);
     this.loadError.set(null);
@@ -145,14 +147,13 @@ export class FranxStore {
       let list = await this.nbRepo.list();
       if (!list.length) list = [await this.nbRepo.create('General')];
       this.notebooks.set(list);
-      const saved = readPref(NOTEBOOK_PREF);
-      this.notebookId.set(list.find((n) => n.id === saved)?.id ?? list[0].id);
     } catch (e) {
       this.loadError.set(e instanceof ApiError ? e.message : 'No pude cargar tu memoria');
       this.loading.set(false);
       return;
     }
-    await this.loadItems();
+    if (this.notebook()) await this.loadItems();
+    else this.loading.set(false);
   }
 
   /** Recuerdos del cuaderno abierto; reintenta los que quedaron pendientes. */
@@ -266,7 +267,7 @@ export class FranxStore {
       const [it] = await this.repo.refresh([id]);
       if (it) this.patchItem(id, { title: it.title, content: it.content });
     } catch (e) {
-      this.say(e instanceof ApiError ? e.message : 'No pude leer la captura');
+      this.say(e instanceof ApiError ? e.message : 'No pude leer la imagen');
     }
     this.patchItem(id, { status: 'ready' });
   }
@@ -479,10 +480,32 @@ export class FranxStore {
 
   /** Abre otro cuaderno: chat, Evidencia y filtros empiezan de cero. */
   async openNotebook(id: string): Promise<void> {
-    if (id === this.notebookId() || !this.notebooks().some((n) => n.id === id)) return;
+    if (!this.notebooks().some((n) => n.id === id)) return;
+    this.home.set(false);
+    if (id === this.notebookId()) return;
     this.commitDelete();
-    this.newConversation();
     writePref(NOTEBOOK_PREF, id);
+    this.switchTo(id);
+    await this.loadItems();
+  }
+
+  /** El último que se abrió, o el primero: para guardar algo sin pasar por la pantalla inicial. */
+  openLastNotebook(): Promise<void> {
+    const saved = readPref(NOTEBOOK_PREF);
+    const nb = this.notebooks().find((n) => n.id === saved) ?? this.notebooks()[0];
+    return nb ? this.openNotebook(nb.id) : Promise.resolve();
+  }
+
+  /** Vuelve a la pantalla de cuadernos. El abierto queda como estaba, por si se regresa a él. */
+  goHome(): void {
+    this.commitDelete();
+    this.lightboxId.set(null);
+    this.home.set(true);
+    this.nbRepo.list().then((l) => this.notebooks.set(l), () => { /* se quedan los que ya se ven */ });
+  }
+
+  private switchTo(id: string | null): void {
+    this.newConversation();
     this.notebookId.set(id);
     this.items.set([]);
     this.conversations.set([]);
@@ -490,7 +513,6 @@ export class FranxStore {
     this.filter.set('all');
     this.evForce.set(null);
     this.lightboxId.set(null);
-    await this.loadItems();
   }
 
   async createNotebook(name: string): Promise<boolean> {
@@ -519,21 +541,20 @@ export class FranxStore {
     }
   }
 
-  notebookStats(id: string): Promise<{ items: number; conversations: number }> {
-    return this.nbRepo.stats(id);
-  }
-
-  /** Borra el cuaderno con sus recuerdos, archivos y conversaciones. El último no se puede borrar. */
+  /** Pregunta y borra el cuaderno con sus recuerdos, archivos y conversaciones. El último no se puede borrar. */
   async deleteNotebook(id: string): Promise<void> {
-    if (this.notebooks().length <= 1) return;
+    const nb = this.notebooks().find((n) => n.id === id);
+    if (!nb || this.notebooks().length <= 1) return;
     try {
+      const s = await this.nbRepo.stats(id);
+      const lost = `${s.items} ${s.items === 1 ? 'recuerdo' : 'recuerdos'} y ${s.conversations} ${s.conversations === 1 ? 'conversación' : 'conversaciones'}`;
+      if (!confirm(`¿Borrar el cuaderno “${nb.name}”?\n\nSe borrarán ${lost}. No se puede deshacer.`)) return;
       await this.nbRepo.remove(id);
-      const rest = this.notebooks().filter((n) => n.id !== id);
-      this.notebooks.set(rest);
       if (this.notebookId() === id) {
-        this.notebookId.set(null);
-        await this.openNotebook(rest[0].id);
+        this.switchTo(null);
+        this.home.set(true);
       }
+      this.notebooks.update((l) => l.filter((n) => n.id !== id));
       void this.refreshStorage();
     } catch (e) {
       this.say(e instanceof ApiError ? e.message : 'No pude borrar el cuaderno');

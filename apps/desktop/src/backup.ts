@@ -73,7 +73,7 @@ export async function exportTo(m: Memory, target: string, progress: Progress = (
 }
 
 function inZip(it: Row, stored: string): string {
-  if (it.type !== 'doc') return 'capturas/' + stored;
+  if (it.type !== 'doc') return 'imagenes/' + stored;
   return `documentos/${String(it.id).slice(0, 8)}-${String(it.file_name || stored).replace(/[/:*?"<>|\\\u0000-\u001f]+/g, '_')}`;
 }
 

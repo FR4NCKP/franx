@@ -1,0 +1,75 @@
+<div class="wrap">
+  <h1 class="h1">Tus cuadernos</h1>
+  <p class="lead">Elige con cuál quieres trabajar. Cada uno guarda sus propios recuerdos y conversaciones.</p>
+
+  @if (store.loadError(); as err) {
+    <div class="fail">
+      <strong>{{ err }}</strong>
+      <span>{{ desktop ? 'Cierra Franx y vuelve a abrirlo. Tus recuerdos siguen en tu computadora.' : 'Revisa tu conexión e inténtalo de nuevo.' }}</span>
+      <button type="button" class="fx-ghost fx-pillbtn" (click)="store.load()">Reintentar</button>
+    </div>
+  } @else {
+    <ul class="grid">
+      @if (store.notebooks().length) {
+        <li class="nb is-new">
+          @if (editing() === 'new') {
+            <form class="form" (submit)="$event.preventDefault(); save(field.value)">
+              <label for="fx-nb-new">Nombre del cuaderno</label>
+              <input #field id="fx-nb-new" class="input" maxlength="60" placeholder="Ej.: Universidad" autocomplete="off">
+              <div class="form-row">
+                <button type="submit" class="fx-save btn" [disabled]="busy()">Crear</button>
+                <button type="button" class="fx-ghost btn" (click)="reset()">Cancelar</button>
+              </div>
+            </form>
+          } @else {
+            <button type="button" class="new" (click)="edit('new')">
+              <span class="plus fx-center"><fx-icon name="plus" [size]="24" /></span>Nuevo cuaderno
+            </button>
+          }
+        </li>
+      }
+      @for (nb of store.notebooks(); track nb.id; let i = $index) {
+        <li class="nb t-{{ tint(i) }}" [style.--i]="i">
+          <svg class="plant" viewBox="0 0 80 110" aria-hidden="true">
+            @let ls = leaves(nb);
+            <path class="soil" d="M4 110C14 98 26 96 40 96S66 98 76 110Z" />
+            @if (ls.length) {
+              <path class="stem" [attr.d]="'M40 100 Q 43 ' + (104 - ls.length * 5) + ' ' + ls.at(-1)!.x + ' ' + (ls.at(-1)!.y - 3)" />
+            } @else {
+              <path class="leaf" d="M40 84C47 88 47 98 40 101C33 98 33 88 40 84Z" />
+            }
+            @for (l of ls; track $index) {
+              <path class="leaf" d="M0 0C3-11 16-17 30-13C27 0 13 6 0 0Z" [attr.transform]="'translate(' + l.x + ' ' + l.y + ') scale(' + l.side + ' 1)'" />
+            }
+          </svg>
+          @if (editing() === nb.id) {
+            <form class="form" (submit)="$event.preventDefault(); save(field.value)">
+              <label [attr.for]="'fx-nb-' + nb.id">Nombre del cuaderno</label>
+              <input #field [id]="'fx-nb-' + nb.id" class="input" maxlength="60" [value]="nb.name" autocomplete="off">
+              <div class="form-row">
+                <button type="submit" class="fx-save btn" [disabled]="busy()">Guardar</button>
+                <button type="button" class="fx-ghost btn" (click)="reset()">Cancelar</button>
+              </div>
+            </form>
+          } @else {
+            <button type="button" class="open" (click)="store.openNotebook(nb.id)" [attr.aria-label]="'Abrir ' + nb.name + '. ' + about(nb)">
+              <span class="name">{{ nb.name }}</span>
+              <span class="about">{{ about(nb) }}</span>
+            </button>
+            <button type="button" class="more fx-center" (click)="menuFor.set(menuFor() === nb.id ? null : nb.id)" aria-haspopup="menu"
+              [attr.aria-expanded]="menuFor() === nb.id" [attr.aria-label]="'Opciones de ' + nb.name" title="Opciones">
+              <fx-icon name="more" [size]="18" />
+            </button>
+            @if (menuFor() === nb.id) {
+              <div class="pop fx-msg" role="menu">
+                <button type="button" class="row" role="menuitem" (click)="edit(nb.id)"><fx-icon name="pen" [size]="15" />Cambiar nombre</button>
+                <button type="button" class="row danger" role="menuitem" (click)="remove(nb)" [disabled]="store.notebooks().length <= 1 || busy()"
+                  [title]="store.notebooks().length <= 1 ? 'Necesitas al menos un cuaderno' : ''"><fx-icon name="trash" [size]="15" />Borrar</button>
+              </div>
+            }
+          }
+        </li>
+      }
+    </ul>
+  }
+</div>

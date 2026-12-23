@@ -74,10 +74,10 @@ async function all(table: string, cols: string): Promise<Record<string, unknown>
   return out;
 }
 
-/** Ruta dentro del .zip: capturas/<id>.webp o documentos/<id>-<nombre original>. */
+/** Ruta dentro del .zip: imagenes/<id>.webp o documentos/<id>-<nombre original>. */
 function zipPath(it: Record<string, unknown>): string {
   const stored = String(it['image_path']).split('/').pop() ?? 'archivo';
-  if (it['type'] !== 'doc') return 'capturas/' + stored;
+  if (it['type'] !== 'doc') return 'imagenes/' + stored;
   const name = String(it['file_name'] || stored).replace(/[\/:*?"<>|]+/g, '_');
   return `documentos/${String(it['id']).slice(0, 8)}-${name}`;
 }

@@ -33,7 +33,7 @@ export async function compressImage(file: Blob): Promise<Compressed> {
     if (blob.size <= MAX_UPLOAD) return { blob, ext: 'png' };
   }
   const blob = await toBlob(canvas, 'image/jpeg');
-  if (blob.size > MAX_UPLOAD) throw new ImageError('La captura pesa más de 25 MB');
+  if (blob.size > MAX_UPLOAD) throw new ImageError('La imagen pesa más de 25 MB');
   return { blob, ext: 'jpg' };
 }
 

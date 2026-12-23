@@ -5,9 +5,9 @@ import { Icon } from '../../shared/icon';
 import { Mark } from '../../shared/mark';
 
 const STEPS = [
-  { title: 'Guarda lo que ves', text: 'Pega una captura con Ctrl+V, un link o escribe una nota en la barra de arriba. Franx detecta solo qué es y lo deja listo para buscar.' },
-  { title: 'Pregunta como hablas', text: 'Sin carpetas ni palabras exactas. Escribe tu duda en el chat y Franx busca en todo lo que guardaste, también dentro de tus capturas.' },
-  { title: 'Verifica cada respuesta', text: 'Las respuestas traen citas como [1]. Tócalas y verás la captura o el fragmento exacto de donde salió cada dato.' },
+  { title: 'Guarda lo que ves', text: 'Entra a un cuaderno y pega una imagen con Ctrl+V, un link o escribe una nota. Franx detecta solo qué es y lo deja listo para buscar.' },
+  { title: 'Pregunta como hablas', text: 'Sin palabras exactas. Escribe tu duda en el chat y Franx busca en todo lo que guardaste en ese cuaderno, también dentro de tus imágenes.' },
+  { title: 'Verifica cada respuesta', text: 'Las respuestas traen citas como [1]. Tócalas y verás la imagen o el fragmento exacto de donde salió cada dato.' },
   ...(environment.desktop ? [{ title: 'Elige tu IA', text: 'Es quien redacta las respuestas. Hay opciones gratuitas y una que funciona sin internet. Sin IA, Franx te muestra los fragmentos que encuentra.' }] : []),
 ];
 

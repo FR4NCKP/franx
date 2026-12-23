@@ -7,7 +7,7 @@ import { Icon } from '../../shared/icon';
   selector: 'fx-lightbox',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [Icon],
-  host: { role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Captura ampliada', '(document:keydown.escape)': 'close.emit()' },
+  host: { role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Imagen ampliada', '(document:keydown.escape)': 'close.emit()' },
   styles: `
     :host { position: absolute; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 28px; }
     .backdrop { position: absolute; inset: 0; border: 0; padding: 0; background: var(--overlay); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); cursor: zoom-out; }
@@ -26,7 +26,7 @@ import { Icon } from '../../shared/icon';
       <img [src]="item().imageUrl" [alt]="item().title">
       <div class="foot">
         <div class="min0">
-          <div class="row"><span class="fx-badge b-img">captura</span><span class="title">{{ item().title }}</span></div>
+          <div class="row"><span class="fx-badge b-img">imagen</span><span class="title">{{ item().title }}</span></div>
           <div class="fx-mono text">{{ item().content }}</div>
         </div>
         <button #x type="button" class="fx-ghost x fx-center" (click)="close.emit()" aria-label="Cerrar">

@@ -5,7 +5,7 @@ import { host, relativeTime } from '../../core/text';
 import { environment } from '../../../environments/environment';
 import { Icon } from '../../shared/icon';
 
-const FILTERS: [Filter, string][] = [['all', 'Todos'], ['img', 'Capturas'], ['url', 'Enlaces'], ['note', 'Notas'], ['doc', 'Docs']];
+const FILTERS: [Filter, string][] = [['all', 'Todos'], ['img', 'Imágenes'], ['url', 'Enlaces'], ['note', 'Notas'], ['doc', 'Docs']];
 
 @Component({
   selector: 'fx-memory-panel',

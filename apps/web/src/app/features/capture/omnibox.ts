@@ -7,7 +7,7 @@ import { Icon, IconName } from '../../shared/icon';
 
 const KIND: Record<string, { label: string; icon: IconName }> = {
   auto: { label: 'Auto', icon: 'sparkle' },
-  img: { label: 'Captura', icon: 'image' },
+  img: { label: 'Imagen', icon: 'image' },
   url: { label: 'Enlace', icon: 'link' },
   note: { label: 'Nota', icon: 'pen' },
   doc: { label: 'Documento', icon: 'file' },
@@ -31,14 +31,14 @@ const KIND: Record<string, { label: string; icon: IconName }> = {
     <span class="fx-kind k-{{ kind() }}" title="Tipo detectado automáticamente">
       <fx-icon [name]="kindInfo().icon" [size]="13" [stroke]="2.2" />{{ kindInfo().label }}
     </span>
-    <label for="fx-draft" class="sr-only">Captura rápida: nota, enlace, imagen o documento</label>
+    <label for="fx-draft" class="sr-only">Guardar un recuerdo: nota, enlace, imagen o documento</label>
     <input #field id="fx-draft" class="fx-input draft" type="text" autocomplete="off"
       [value]="draft()" (input)="draft.set(field.value)" (paste)="onPaste($event)" (keydown.enter)="$event.preventDefault(); save()"
-      placeholder="¿Qué quieres recordar? Escribe, pega un link, una captura o un documento">
+      placeholder="¿Qué quieres recordar? Una nota, un link, una imagen…">
     @if (file(); as f) {
       <div class="preview fx-pop">
         @if (f.kind === 'img') {
-          <img [src]="f.preview" alt="Vista previa de la captura a guardar">
+          <img [src]="f.preview" alt="Vista previa de la imagen a guardar">
         } @else {
           <span class="doc-chip" [title]="f.name"><fx-icon name="file" [size]="14" /><span class="doc-name">{{ f.name }}</span></span>
         }
@@ -47,9 +47,9 @@ const KIND: Record<string, { label: string; icon: IconName }> = {
         </button>
       </div>
     }
-    <label class="fx-iconbtn attach fx-center" title="Adjuntar o arrastrar una captura o un documento (PDF, Word, Excel, TXT)">
+    <label class="fx-iconbtn attach fx-center" title="Adjuntar o arrastrar una imagen o un documento (PDF, Word, Excel, TXT)">
       <fx-icon name="paperclip" [size]="19" [stroke]="1.9" />
-      <span class="sr-only">Adjuntar captura o documento</span>
+      <span class="sr-only">Adjuntar imagen o documento</span>
       <input type="file" [accept]="accept" class="sr-only" (change)="onFile($event)">
     </label>
     <button type="button" class="fx-save save" [class.is-ok]="saved()" [class.fx-pop]="saved()" (click)="save()">

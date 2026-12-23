@@ -1,6 +1,6 @@
 /* Tokens de diseño de Franx · "Jardín de recuerdos".
    La clase th-light (jardín de día) / th-dark (jardín de noche) vive en <html>.
-   Colores por tipo: hoja = capturas y citas verificadas (--mint), cielo = enlaces (--sky),
+   Colores por tipo: hoja = imágenes y citas verificadas (--mint), cielo = enlaces (--sky),
    trigo = notas (--sun), arcilla = documentos (--rose). Musgo = acento (--brand). */
 :root {
   --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;

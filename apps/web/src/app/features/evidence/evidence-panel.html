@@ -41,7 +41,7 @@
 
         @if (c.item?.imageUrl) {
           <div class="shot-wrap">
-            <button type="button" class="shot" (click)="store.lightboxId.set(c.item!.id)" [attr.aria-label]="'Ampliar captura: ' + c.item!.title">
+            <button type="button" class="shot" (click)="store.lightboxId.set(c.item!.id)" [attr.aria-label]="'Ampliar imagen: ' + c.item!.title">
               <img [src]="c.item!.imageUrl" [alt]="c.item!.title">
               <span class="zoomtag"><fx-icon name="expand" [size]="12" [stroke]="2.4" />Ampliar</span>
             </button>
@@ -53,7 +53,7 @@
           <div class="ev-text" [class.fx-mono]="c.item?.type === 'note'">{{ c.pre }}@if (c.hl) {<mark class="mark">{{ c.hl }}</mark>}{{ c.post }}</div>
 
           @if (ai.sees() && !c.n && c.item?.type === 'img' && c.item?.status === 'ready') {
-            <button type="button" class="openurl opendoc" (click)="store.readImage(c.item!.id)" title="La captura se envía a la IA que elegiste">
+            <button type="button" class="openurl opendoc" (click)="store.readImage(c.item!.id)" title="La imagen se envía a la IA que elegiste">
               <span class="openurl-host">¿Falta texto o está mal leído?</span>
               <span class="openurl-cta">Leer con {{ ai.name() }}<fx-icon name="sparkle" [size]="13" [stroke]="2.2" /></span>
             </button>

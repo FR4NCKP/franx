@@ -1,6 +1,6 @@
 # Franx
 
-Tu segundo cerebro en Windows. Guardas notas, enlaces, capturas y documentos, y después le preguntas con tus palabras. Cada respuesta lleva citas [n] que abren la fuente exacta, con la frase subrayada.
+Tu segundo cerebro en Windows. Guardas notas, enlaces, imágenes y documentos, y después le preguntas con tus palabras. Cada respuesta lleva citas [n] que abren la fuente exacta, con la frase subrayada.
 
 Sin cuentas y sin nube: todo se guarda en tu computadora.
 
@@ -16,9 +16,9 @@ Para actualizar, instala la versión nueva encima: los recuerdos se conservan. T
 
 ## Usar
 
-- **Guardar:** en la barra de arriba escribe una nota, pega un enlace o pega una captura con Ctrl+V. Con el clip, o arrastrando, agregas PDF, Word, Excel, TXT, MD o CSV de hasta 25 MB.
+- **Cuadernos:** Franx abre en la lista de tus cuadernos. Entra a uno o crea otro para separar tus temas; las preguntas buscan solo en el que tienes abierto. El logo de Franx te regresa a la lista.
+- **Guardar:** en la barra de arriba escribe una nota, pega un enlace o pega una imagen con Ctrl+V. Con el clip, o arrastrando, agregas PDF, Word, Excel, TXT, MD o CSV de hasta 25 MB.
 - **Preguntar:** escribe en el chat del centro. Haz clic en una cita [n] para ver de dónde salió.
-- **Cuadernos:** separan tus temas. Las preguntas buscan solo en el cuaderno abierto.
 - **Respaldo:** **⋯ > Exportar mi memoria** guarda un `.zip` con recuerdos, archivos y conversaciones, sin tus claves. **Importar una memoria** lo suma en otra computadora sin duplicar nada.
 
 ## Tu IA y tus datos
@@ -26,7 +26,7 @@ Para actualizar, instala la versión nueva encima: los recuerdos se conservan. T
 En **⋯ > Tu IA** eliges entre Groq, Gemini, OpenAI, Claude, OpenRouter o Local (Ollama). Sin IA, Franx te muestra los fragmentos que encuentra.
 
 - La búsqueda funciona siempre en tu computadora.
-- A la IA que elijas le llegan tu pregunta, los últimos mensajes de esa conversación y hasta 6 fragmentos encontrados. También el texto de los enlaces, para resumirlos, y una captura solo si pulsas **Leer con…**. Con Local no sale nada.
+- A la IA que elijas le llegan tu pregunta, los últimos mensajes de esa conversación y hasta 6 fragmentos encontrados. También el texto de los enlaces, para resumirlos, y una imagen solo si pulsas **Leer con…**. Con Local no sale nada.
 - Tu clave queda cifrada con tu cuenta de Windows y solo se envía a esa IA.
 - No hay estadísticas de uso.
 
@@ -35,7 +35,7 @@ En **⋯ > Tu IA** eliges entre Groq, Gemini, OpenAI, Claude, OpenRouter o Local
 - Si se daña la computadora y no hay un respaldo, los recuerdos se pierden.
 - La memoria no está cifrada: quien entre a tu cuenta de Windows puede leerla.
 - No se sincroniza entre computadoras ni se actualiza sola.
-- Un PDF escaneado no tiene texto: guarda sus páginas como capturas.
+- Un PDF escaneado no tiene texto: guarda sus páginas como imágenes.
 - No se leen páginas que piden iniciar sesión ni direcciones de la red local.
 
 ## Cómo está hecha
@@ -47,7 +47,7 @@ Electron con la interfaz en Angular. Los datos van en SQLite y la búsqueda comb
 | Qué se envía a la IA | [`ask.ts`](apps/desktop/src/ask.ts) y [`providers.ts`](apps/desktop/src/providers.ts) |
 | Cómo se guarda la clave | [`ai-settings.ts`](apps/desktop/src/ai-settings.ts) |
 | Qué puede pedir la ventana | [`api.ts`](apps/desktop/src/api.ts) y [`main.ts`](apps/desktop/src/main.ts) |
-| Capturas, documentos y enlaces | [`ocr.ts`](apps/desktop/src/ocr.ts), [`docs.ts`](apps/desktop/src/docs.ts) y [`web.ts`](apps/desktop/src/web.ts) |
+| Imágenes, documentos y enlaces | [`ocr.ts`](apps/desktop/src/ocr.ts), [`docs.ts`](apps/desktop/src/docs.ts) y [`web.ts`](apps/desktop/src/web.ts) |
 | Exportar e importar | [`backup.ts`](apps/desktop/src/backup.ts) |
 | Interfaz | [`apps/web`](apps/web/src/app), con lo propio de la app en [`src/desktop`](apps/web/src/desktop) |
 

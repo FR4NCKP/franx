@@ -15,7 +15,8 @@ export const NOTE_MAX = 10_000;
 export const FILE_MAX = 25 * 1024 * 1024;
 /** A la ventana le basta el comienzo: el texto de un documento puede tener un millón de caracteres. */
 const PREVIEW = 20_000;
-const DEFAULT_IMG_TITLE = 'Captura pegada';
+/** Título de una imagen sin nombre. El segundo es el de las versiones anteriores y la web. */
+const AUTO_IMG_TITLES = ['Imagen pegada', 'Captura pegada'];
 export const IMG_EXTS = ['png', 'jpg', 'webp'];
 const PAGE = 60;
 const EMBED_BATCH = 8;
@@ -64,11 +65,13 @@ export class Memory {
 
   // ===== Cuadernos =====
   notebooks() {
-    return this.db.prepare('select id, name, created_at as createdAt from notebooks order by created_at, rowid').all() as { id: string; name: string; createdAt: number }[];
+    return this.db.prepare(`
+      select id, name, created_at as createdAt, (select count(*) from items where notebook_id = notebooks.id) as items
+      from notebooks order by created_at, rowid`).all() as { id: string; name: string; createdAt: number; items: number }[];
   }
 
   createNotebook(name: string) {
-    const nb = { id: randomUUID(), name: cleanName(name), createdAt: Date.now() };
+    const nb = { id: randomUUID(), name: cleanName(name), createdAt: Date.now(), items: 0 };
     this.db.prepare('insert into notebooks (id, name, created_at) values (?, ?, ?)').run(nb.id, nb.name, nb.createdAt);
     return nb;
   }
@@ -209,7 +212,7 @@ export class Memory {
 
   /** El título que escribió la persona se respeta; el automático se cambia por uno mejor. */
   private titled(item: Item, better?: string): string {
-    return better && (item.type === 'url' || (item.type === 'img' && item.title === DEFAULT_IMG_TITLE)) ? better.slice(0, 300) : item.title;
+    return better && (item.type === 'url' || (item.type === 'img' && AUTO_IMG_TITLES.includes(item.title))) ? better.slice(0, 300) : item.title;
   }
 
   /** Guarda el texto y sus fragmentos de una sola vez. */
@@ -217,7 +220,7 @@ export class Memory {
     const { id, title, content } = item;
     const parts = chunkText(content);
     // Una captura sin texto igual se encuentra por el título que le pusieron.
-    if (!parts.length && title !== DEFAULT_IMG_TITLE) parts.push(title);
+    if (!parts.length && !AUTO_IMG_TITLES.includes(title)) parts.push(title);
     const vectors: Float32Array[][] = [];
     try {
       for (let i = 0; i < parts.length && !this.closed; i += EMBED_BATCH) {

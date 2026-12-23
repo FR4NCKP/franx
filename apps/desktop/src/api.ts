@@ -97,7 +97,7 @@ export function createApi({ memory: m, ai, providers, local, emit, openPage, ope
       const itemId = id(a.id);
       const file = m.file(itemId);
       const who = answerer(ai, providers);
-      if (file?.type !== 'img') throw new UserError('Esa captura ya no existe');
+      if (file?.type !== 'img') throw new UserError('Esa imagen ya no existe');
       if (!who) throw new UserError('Primero elige una IA en Tu IA');
       return track(itemId, async (signal) => {
         if (who.local) await local.start();

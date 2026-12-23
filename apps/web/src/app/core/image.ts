@@ -33,7 +33,7 @@ export async function compressImage(file: Blob): Promise<Compressed> {
     blob = await toBlob(canvas, 'image/jpeg');
     ext = 'jpg';
   }
-  if (blob.size > MAX_UPLOAD) throw new ImageError('La captura pesa más de 5 MB incluso comprimida');
+  if (blob.size > MAX_UPLOAD) throw new ImageError('La imagen pesa más de 5 MB incluso comprimida');
   return { blob, ext };
 }
 

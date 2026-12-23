@@ -1,7 +1,7 @@
 {
   "name": "franx",
   "productName": "Franx",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Franx, tu segundo cerebro, en tu computadora",
   "private": true,
   "type": "module",

@@ -1,4 +1,4 @@
-// Lo que se adjunta en la barra de captura: una captura (ya comprimida) o un documento.
+// Lo que se adjunta en la barra de arriba: una imagen (ya comprimida) o un documento.
 import { Compressed, ImageError, MAX_UPLOAD, compressImage } from './image';
 
 export type Attachment =
@@ -15,7 +15,7 @@ const DOCS: Record<string, string> = {
   csv: 'text/csv',
 };
 
-/** Valor para <input accept>: capturas y documentos. */
+/** Valor para <input accept>: imágenes y documentos. */
 export const ACCEPT = 'image/png,image/jpeg,image/webp,' + Object.keys(DOCS).map((e) => '.' + e).join(',') + ',' + Object.values(DOCS).join(',');
 
 export function isImage(file: Blob): boolean {
@@ -30,7 +30,7 @@ export async function toAttachment(file: File): Promise<Attachment> {
   }
   const ext = (file.name.split('.').pop() ?? '').toLowerCase();
   const mime = DOCS[ext];
-  if (!mime) throw new ImageError('Puedo guardar capturas (PNG, JPG, WebP) y documentos PDF, Word, Excel, TXT, MD o CSV');
+  if (!mime) throw new ImageError('Puedo guardar imágenes (PNG, JPG, WebP) y documentos PDF, Word, Excel, TXT, MD o CSV');
   if (file.size > MAX_UPLOAD) throw new ImageError(`El documento pesa más de ${MAX_UPLOAD / 1024 / 1024} MB`);
   if (file.size === 0) throw new ImageError('El archivo está vacío');
   // El tipo del navegador a veces viene vacío o distinto: uso el que corresponde a la extensión.

@@ -52,6 +52,7 @@ import { Icon } from '../../shared/icon';
         </div>
         <div class="sep"></div>
         @if (mode() === 'list') {
+          <button type="button" class="row" role="menuitem" (click)="store.goHome()"><fx-icon name="grid" [size]="15" />Ver todos los cuadernos</button>
           <button type="button" class="row" role="menuitem" (click)="startNew()"><fx-icon name="plus" [size]="15" />Nuevo cuaderno</button>
           <button type="button" class="row" role="menuitem" (click)="startRename()"><fx-icon name="pen" [size]="15" />Renombrar “{{ store.notebook()?.name }}”</button>
           <button type="button" class="row danger" role="menuitem" (click)="remove()" [disabled]="store.notebooks().length <= 1 || busy()"
@@ -114,15 +115,8 @@ export class NotebookPicker {
     const nb = this.store.notebook();
     if (!nb || this.busy()) return;
     this.busy.set(true);
-    try {
-      const s = await this.store.notebookStats(nb.id);
-      const msg = `¿Borrar el cuaderno “${nb.name}”?\n\nSe borrarán ${s.items} ${s.items === 1 ? 'recuerdo' : 'recuerdos'} y ${s.conversations} ${s.conversations === 1 ? 'conversación' : 'conversaciones'}. No se puede deshacer.`;
-      if (confirm(msg)) { this.close(); await this.store.deleteNotebook(nb.id); }
-    } catch {
-      this.store.say('No pude revisar el cuaderno. Inténtalo de nuevo.');
-    } finally {
-      this.busy.set(false);
-    }
+    await this.store.deleteNotebook(nb.id);
+    this.busy.set(false);
   }
 
   private focusField(): void {

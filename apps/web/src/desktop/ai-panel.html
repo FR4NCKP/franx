@@ -65,7 +65,7 @@
           <form (submit)="$event.preventDefault(); save()">
             <label class="label" for="fx-ai-key">Tu clave</label>
             <input #k id="fx-ai-key" class="field" type="password" autocomplete="off" spellcheck="false" placeholder="Pégala aquí" [value]="key()" (input)="key.set(k.value)" [disabled]="busy()">
-            <p class="note">A esta IA se envían tus preguntas, los fragmentos encontrados y el texto de los enlaces que guardes, para resumirlos. Tus capturas, solo si pides leerlas con IA. Lo demás se queda en tu computadora.</p>
+            <p class="note">A esta IA se envían tus preguntas, los fragmentos encontrados y el texto de los enlaces que guardes, para resumirlos. Tus imágenes, solo si pides leerlas con IA. Lo demás se queda en tu computadora.</p>
             <div class="btns">
               <button type="submit" class="fx-save btn" [disabled]="busy() || !key().trim()">{{ busy() ? 'Comprobando…' : 'Guardar' }}</button>
               <button type="button" class="fx-ghost btn" (click)="ai.openPage(p.id)">Conseguir mi clave<fx-icon name="external" [size]="14" /></button>
@@ -79,7 +79,7 @@
           <div class="select"><select #m id="fx-ai-model" class="field" [disabled]="busy()" (change)="model(m.value)">
             @for (id of p.models; track id) { <option [value]="id" [selected]="id === p.model">{{ id }}{{ id === p.recommended ? ' (recomendado)' : '' }}</option> }
           </select><fx-icon name="chevron-down" [size]="16" /></div>
-          @if (p.id !== 'local') { <p class="note">A esta IA se envían tus preguntas, los fragmentos encontrados y el texto de los enlaces que guardes, para resumirlos. Tus capturas, solo si pides leerlas con IA. Lo demás se queda en tu computadora.</p> }
+          @if (p.id !== 'local') { <p class="note">A esta IA se envían tus preguntas, los fragmentos encontrados y el texto de los enlaces que guardes, para resumirlos. Tus imágenes, solo si pides leerlas con IA. Lo demás se queda en tu computadora.</p> }
           @if (!active()) { <div class="btns"><button type="button" class="fx-save btn" [disabled]="busy()" (click)="use()">Usar {{ p.name }}</button></div> }
         }
 

@@ -20,7 +20,7 @@ export async function extractText(bytes: Uint8Array, ext: string): Promise<strin
   }
   text = text.replace(/\0/g, '').replace(/\r\n?/g, '\n').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
   if (text.replace(/[^\p{L}\p{N}]/gu, '').length < 3) {
-    throw new UserError(ext === 'pdf' ? 'Este PDF no tiene texto: parece un escaneo. Guarda sus páginas como capturas.' : 'El documento no tiene texto');
+    throw new UserError(ext === 'pdf' ? 'Este PDF no tiene texto: parece un escaneo. Guarda sus páginas como imágenes.' : 'El documento no tiene texto');
   }
   return clip(text);
 }

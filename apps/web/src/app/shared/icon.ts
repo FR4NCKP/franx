@@ -4,7 +4,7 @@ export type IconName =
   | 'layers' | 'chat' | 'shield' | 'sparkle' | 'image' | 'link' | 'pen' | 'terminal'
   | 'x' | 'check' | 'check-circle' | 'plus' | 'help' | 'sun' | 'moon' | 'trash' | 'send'
   | 'back' | 'arrow-right' | 'expand' | 'external' | 'alert' | 'more' | 'logout' | 'history' | 'download' | 'upload' | 'file' | 'paperclip'
-  | 'book' | 'chevron-down' | 'move' | 'minus' | 'shrink' | 'mem-close' | 'mem-open' | 'ev-close' | 'ev-open' | 'franx' | 'franx-plain';
+  | 'book' | 'grid' | 'chevron-down' | 'move' | 'minus' | 'shrink' | 'mem-close' | 'mem-open' | 'ev-close' | 'ev-open' | 'franx' | 'franx-plain';
 
 /** Íconos de trazo del diseño aprobado (24×24, currentColor). Siempre decorativos. */
 @Component({
@@ -45,6 +45,7 @@ export type IconName =
         @case ('paperclip') { <path d="M20.5 11.5l-8.2 8.2a5 5 0 0 1-7.1-7.1l8.2-8.2a3.3 3.3 0 0 1 4.7 4.7l-8.2 8.2a1.7 1.7 0 0 1-2.4-2.4l7.6-7.6"/> }
         @case ('alert') { <circle cx="12" cy="12" r="9"/><path d="M12 7.5v5M12 16h.01"/> }
         @case ('book') { <path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/><path d="M9 7.5h6"/> }
+        @case ('grid') { <rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/> }
         @case ('chevron-down') { <path d="M6 9.5l6 6 6-6"/> }
         @case ('move') { <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M10 13h6M13.5 10.5L16 13l-2.5 2.5"/> }
         @case ('minus') { <path d="M5 12h14"/> }

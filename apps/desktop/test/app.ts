@@ -74,9 +74,15 @@ export class App {
     if (enter) for (const type of ['keyDown', 'keyUp']) await this.send('Input.dispatchKeyEvent', { type, key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: type === 'keyDown' ? '\r' : undefined });
   }
   click(label: string) {
-    return this.js(`(() => { const b = [...document.querySelectorAll('button')].filter((x) => x.offsetParent).find((x) => (x.getAttribute('aria-label') ?? x.textContent).trim().startsWith(${JSON.stringify(label)})); if (!b) throw new Error('sin botón: ' + ${JSON.stringify(label)}); b.click(); })()`);
+    return this.js(`(() => { const all = [...document.querySelectorAll('button')].filter((x) => x.offsetParent); const name = (x) => (x.getAttribute('aria-label') ?? x.textContent).trim(); const b = all.find((x) => name(x) === ${JSON.stringify(label)}) ?? all.find((x) => name(x).startsWith(${JSON.stringify(label)})); if (!b) throw new Error('sin botón: ' + ${JSON.stringify(label)}); b.click(); })()`);
   }
-  /** Suelta un archivo en la barra de captura. `source` es código que devuelve sus bytes. */
+  /** Franx abre en la pantalla de cuadernos: entra a uno. */
+  async enter(notebook: string) {
+    await this.until(`!!document.querySelector('fx-notebook-home .open')`);
+    await this.click('Abrir ' + notebook);
+    await this.until(`!!document.querySelector('fx-omnibox') && !document.querySelector('fx-notebook-home')`);
+  }
+  /** Suelta un archivo en la barra de arriba. `source` es código que devuelve sus bytes. */
   async drop(name: string, type: string, source: string) {
     await this.js(`(async () => { const bytes = ${source}; const d = new DataTransfer(); d.items.add(new File([bytes], ${JSON.stringify(name)}, { type: ${JSON.stringify(type)} })); document.querySelector('fx-omnibox').dispatchEvent(new DragEvent('drop', { dataTransfer: d, bubbles: true, cancelable: true })); })()`);
     await this.until(`!!document.querySelector('.doc-chip, .preview img')`);

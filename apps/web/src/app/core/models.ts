@@ -54,9 +54,11 @@ export interface Notebook {
   id: string;
   name: string;
   createdAt: number;
+  /** Cuántos recuerdos tiene. */
+  items: number;
 }
 
 export type Tab = 'mem' | 'chat' | 'ev';
 export type Filter = 'all' | ItemType;
 
-export const BADGE: Record<ItemType, string> = { img: 'captura', url: 'enlace', note: 'nota', doc: 'documento' };
+export const BADGE: Record<ItemType, string> = { img: 'imagen', url: 'enlace', note: 'nota', doc: 'documento' };

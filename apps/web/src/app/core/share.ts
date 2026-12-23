@@ -31,6 +31,7 @@ export async function takeShared(store: FranxStore): Promise<void> {
   else if (link) text = link;
   else text = [meta.title, meta.text].filter(Boolean).join('\n').trim();
 
+  await store.openLastNotebook();
   try {
     const file = blob ? await toAttachment(new File([blob], meta.fileName || 'archivo', { type: blob.type })) : null;
     const ok = await store.addItem(text, file);

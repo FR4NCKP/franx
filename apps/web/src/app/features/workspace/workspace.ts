@@ -17,6 +17,7 @@ import { EvidencePanel } from '../evidence/evidence-panel';
 import { Lightbox } from '../evidence/lightbox';
 import { MemoryPanel } from '../memory/memory-panel';
 import { Welcome } from '../onboarding/welcome';
+import { NotebookHome } from '../notebooks/notebook-home';
 import { NotebookPicker } from '../notebooks/notebook-picker';
 import { Icon, IconName } from '../../shared/icon';
 import { Mark } from '../../shared/mark';
@@ -32,7 +33,7 @@ const mb = (b: number) => { const v = b / 1024 ** 2; return (v < 10 ? v.toFixed(
 @Component({
   selector: 'fx-workspace',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgTemplateOutlet, Icon, Mark, Omnibox, MemoryPanel, ChatPanel, EvidencePanel, Lightbox, Welcome, NotebookPicker, WindowButtons, AiPanel],
+  imports: [NgTemplateOutlet, Icon, Mark, Omnibox, MemoryPanel, ChatPanel, EvidencePanel, Lightbox, Welcome, NotebookHome, NotebookPicker, WindowButtons, AiPanel],
   host: { '(document:click)': 'closeMenu($event)', '(document:keydown.escape)': 'closeMenu($event)' },
   styleUrl: './workspace.css',
   templateUrl: './workspace.html',

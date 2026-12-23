@@ -1,12 +1,19 @@
 <div class="fx-app {{ modeCls() }}">
-  <header class="head">
+  <header class="head" [class.is-home]="store.home()">
     <div class="brand-row">
       <div class="brand">
-        <fx-mark [box]="42" [icon]="24" [radius]="14" [glow]="true" />
-        <div class="min0">
+        @if (store.home()) {
+          <fx-mark [box]="42" [icon]="24" [radius]="14" [glow]="true" />
           <div class="brand-name">Franx</div>
-          <fx-notebook-picker />
-        </div>
+        } @else {
+          <button type="button" class="to-home" (click)="store.goHome()" aria-label="Volver a tus cuadernos" title="Volver a tus cuadernos">
+            <fx-mark [box]="42" [icon]="24" [radius]="14" [glow]="true" />
+          </button>
+          <div class="min0">
+            <div class="brand-name">Franx</div>
+            <fx-notebook-picker />
+          </div>
+        }
       </div>
       <div class="fx-only-mob actions">
         <ng-container [ngTemplateOutlet]="headActions" />
@@ -14,7 +21,7 @@
       </div>
     </div>
 
-    <fx-omnibox />
+    @if (!store.home()) { <fx-omnibox /> }
 
     <div class="fx-only-desk actions actions-desk">
       <ng-container [ngTemplateOutlet]="headActions" />
@@ -26,16 +33,10 @@
     <button type="button" class="fx-roundbtn round fx-center" (click)="openWelcome()" aria-label="Ver la bienvenida" title="Cómo funciona Franx">
       <fx-icon name="help" [size]="18" />
     </button>
-    <div class="seg" role="group" aria-label="Tema">
-      <button type="button" class="theme-btn fx-center" [class.is-on]="theme.theme() === 'light'" [attr.aria-pressed]="theme.theme() === 'light'"
-        (click)="theme.set('light')" aria-label="Modo claro" title="Modo claro">
-        <fx-icon name="sun" [size]="17" />
-      </button>
-      <button type="button" class="theme-btn fx-center" [class.is-on]="theme.theme() === 'dark'" [attr.aria-pressed]="theme.theme() === 'dark'"
-        (click)="theme.set('dark')" aria-label="Modo oscuro" title="Modo oscuro">
-        <fx-icon name="moon" [size]="16" />
-      </button>
-    </div>
+    @let other = theme.theme() === 'dark' ? 'claro' : 'oscuro';
+    <button type="button" class="fx-roundbtn round fx-center" (click)="theme.toggle()" [attr.aria-label]="'Cambiar a modo ' + other" [title]="'Cambiar a modo ' + other">
+      <fx-icon [name]="other === 'claro' ? 'sun' : 'moon'" [size]="17" />
+    </button>
     <div class="menu">
       <button type="button" class="fx-roundbtn round fx-center" (click)="toggleMenu()" aria-haspopup="menu"
         [attr.aria-expanded]="menuOpen()" aria-label="Menú de la cuenta" title="Cuenta">
@@ -77,6 +78,9 @@
     </div>
   </ng-template>
 
+  @if (store.home()) {
+    <fx-notebook-home class="fx-scroll" />
+  } @else {
   <main class="fx-body">
     <fx-memory-panel />
     <fx-chat-panel />
@@ -94,6 +98,7 @@
       </button>
     }
   </nav>
+  }
 
   @if (store.undoItem(); as gone) {
     <div class="toast fx-msg" role="status">
