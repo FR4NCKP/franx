@@ -1,7 +1,7 @@
 {
   "name": "franx",
   "productName": "Franx",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Franx, tu segundo cerebro, en tu computadora",
   "private": true,
   "type": "module",
@@ -13,7 +13,8 @@
     "build:app": "tsc",
     "build": "npm run build:app && npm run build:ui",
     "start": "electron .",
-    "installer": "npm run build && electron-builder --win nsis --x64 --publish never"
+    "installer": "npm run build && electron-builder --win nsis --x64 --publish never",
+    "sign": "node sign.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.25.0",

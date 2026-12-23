@@ -1,8 +1,9 @@
-import { writeFileSync } from 'node:fs';
+import { rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { app } from 'electron';
 import type { AppUpdater } from 'electron-updater';
 import { UserError } from './errors.ts';
+import { isSigned } from './signature.ts';
 
 export interface Updates {
   version: string;
@@ -15,9 +16,12 @@ export interface Updates {
   install(): void;
 }
 
-/** Busca versiones nuevas en GitHub (package.json > build.publish). `test`: servidor simulado y carpeta de datos, solo en desarrollo. */
-export function createUpdates(test?: { url: string; dir: string }): Updates {
+/** Busca versiones nuevas en GitHub (package.json > build.publish). `test`: servidor simulado, carpeta de datos y clave pública de prueba, solo en desarrollo. */
+export function createUpdates(test?: { url: string; dir: string; key?: string }): Updates {
   let updater: AppUpdater | null = null;
+  /** Lo último encontrado; `firma` la agrega sign.ts a latest.yml. */
+  let found: { version: string; firma?: unknown } | null = null;
+  let verified = false;
   const load = async (): Promise<AppUpdater> => {
     if (updater) return updater;
     const u = (await import('electron-updater')).default.autoUpdater;
@@ -40,18 +44,31 @@ export function createUpdates(test?: { url: string; dir: string }): Updates {
     async check() {
       try {
         const r = await (await load()).checkForUpdates();
+        found = r?.isUpdateAvailable ? r.updateInfo : null;
+        verified = false;
         return r?.isUpdateAvailable ? { version: r.updateInfo.version, size: r.updateInfo.files[0]?.size ?? 0 } : null;
       } catch { throw new UserError('No pude buscar actualizaciones. Revisa tu internet e inténtalo otra vez.'); }
     },
     async download(progress) {
       const u = await load();
       const on = (p: { percent: number }) => progress(Math.floor(p.percent));
+      const info = found;
+      if (!info) throw new UserError('No hay ninguna actualización pendiente');
+      verified = false;
       u.on('download-progress', on);
-      try { await u.downloadUpdate(); } // comprueba que el archivo sea idéntico al publicado
+      let file: string;
+      try { [file] = await u.downloadUpdate(); } // comprueba que llegó completo
       catch { throw new UserError('No se pudo descargar la actualización. Revisa tu internet y el espacio en disco, e inténtalo otra vez.'); }
       finally { u.off('download-progress', on); }
+      // Y que lo publicó quien tiene la clave: entrar a la cuenta de GitHub no basta para enviar una versión falsa.
+      if (!(await isSigned(file, info.version, info.firma, test?.key).catch(() => false))) {
+        rmSync(file, { force: true });
+        throw new UserError('Rechacé esta actualización porque no lleva la firma de Franx. No se instaló nada: puedes seguir usando la versión que tienes.');
+      }
+      verified = true;
     },
     install() {
+      if (!verified) throw new UserError('Primero descarga la actualización');
       if (test) app.quit(); // las pruebas no ejecutan instaladores
       else updater?.quitAndInstall();
     },

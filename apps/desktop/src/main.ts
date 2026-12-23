@@ -80,7 +80,7 @@ function start(): void {
   }
 
   const api = createApi({
-    memory, ai, providers, updates: createUpdates(fake ? { url: fake + '/actualizacion', dir: data } : undefined), local: ollama(bases.local ?? PROVIDERS.local.base, !!fake),
+    memory, ai, providers, updates: createUpdates(fake ? { url: fake + '/actualizacion', dir: data, key: process.env.FRANX_KEY_PUBLICA } : undefined), local: ollama(bases.local ?? PROVIDERS.local.base, !!fake),
     emit: (id, type, value) => win?.webContents.send('franx:event', { id, type, data: value }),
     openPage: (p: ProviderId) => void shell.openExternal(PROVIDERS[p].page),
     openFile, image: forAi,

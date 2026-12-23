@@ -28,7 +28,7 @@ En **⋯ > Tu IA** eliges entre Groq, Gemini, OpenAI, Claude, OpenRouter o Local
 - La búsqueda funciona siempre en tu computadora.
 - A la IA que elijas le llegan tu pregunta, los últimos mensajes de esa conversación y hasta 6 fragmentos encontrados. También el texto de los enlaces, para resumirlos, y una imagen solo si pulsas **Leer con…**. Con Local no sale nada.
 - Tu clave queda cifrada con tu cuenta de Windows y solo se envía a esa IA.
-- Al abrir y cada 6 horas, Franx pregunta a GitHub si hay una versión nueva. No envía nada de tu memoria, y solo descarga si pulsas el botón.
+- Al abrir y cada 6 horas, Franx pregunta a GitHub si hay una versión nueva. No envía nada de tu memoria, y solo descarga si pulsas el botón. Cada actualización lleva una firma que Franx comprueba antes de instalarla.
 - No hay estadísticas de uso.
 
 ### Límites
@@ -79,7 +79,13 @@ node test/e2e.ts     # maneja la app real con datos temporales
 npm run installer    # crea dist/Franx-Instalador.exe, unos 3 minutos
 ```
 
-Para que las apps instaladas encuentren una versión nueva, sube su `version` en `package.json` y publica una Release `vX.Y.Z` con tres archivos de `dist`: `Franx-Instalador.exe`, `Franx-Instalador.exe.blockmap` y `latest.yml`.
+### Publicar una versión
+
+1. Sube `version` en `package.json` y corre `npm run installer`.
+2. Corre `npm run sign`: agrega la firma a `dist/latest.yml`. Desde la 1.3.0, Franx rechaza las actualizaciones que no la lleven.
+3. Publica una Release `vX.Y.Z` con tres archivos de `dist`: `Franx-Instalador.exe`, `Franx-Instalador.exe.blockmap` y `latest.yml`.
+
+La clave privada solo la tiene el autor. Si publicas tu propia copia de Franx, crea la tuya con `node sign.ts --crear-clave`, pon la clave pública en [`signature.ts`](apps/desktop/src/signature.ts) y cambia el repositorio en `build.publish`.
 
 `apps/web` también contiene la versión web, que es personal y necesita su propio servidor; aquí no se incluye.
 

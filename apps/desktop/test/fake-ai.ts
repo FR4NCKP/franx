@@ -1,6 +1,7 @@
-import { createHash } from 'node:crypto';
+import { createHash, generateKeyPairSync, sign } from 'node:crypto';
 import { type IncomingMessage, type ServerResponse, createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
+import { signedText } from '../src/signature.ts';
 
 export const GOOD_KEY = 'clave-buena-de-prueba-123456';
 export const ANSWER = ['El alquiler sube a `950', ' soles` ', '【1】', ' desde marzo [9].'];
@@ -19,12 +20,13 @@ export async function fakeAi() {
     /** Deja la respuesta abierta después del primer trozo. */
     hang: false,
     aborted: 0,
-    /** Versión publicada (null: ninguna nueva) y si el archivo llega dañado. */
-    update: { version: '9.9.9' as string | null, broken: true, headers: null as IncomingMessage['headers'] | null },
+    /** Versión publicada (null: ninguna nueva), si el archivo llega dañado, y qué versión dice la firma (null: sin firma). */
+    update: { version: '9.9.9' as string | null, broken: true, signed: null as string | null, headers: null as IncomingMessage['headers'] | null },
     /** Veces que se leyó la página de prueba. */
     pages: 0,
     localModels: [] as string[],
   };
+  const keys = generateKeyPairSync('ed25519');
   const json = (res: ServerResponse, status: number, body: unknown) => { res.writeHead(status, { 'content-type': 'application/json' }); res.end(JSON.stringify(body)); };
   const read = async (req: IncomingMessage) => { let s = ''; for await (const c of req) s += c; return s ? JSON.parse(s) : {}; };
 
@@ -36,7 +38,8 @@ export async function fakeAi() {
       const file = Buffer.alloc(400_000, 'instalador ');
       if (rest[0]?.endsWith('.yml')) {
         state.update.headers = req.headers;
-        return res.end(`version: ${state.update.version ?? '0.0.1'}\nfiles:\n  - url: Franx-Instalador.exe\n    sha512: ${createHash('sha512').update(file).digest('base64')}\n    size: ${file.length}\npath: Franx-Instalador.exe\nsha512: ${createHash('sha512').update(file).digest('base64')}\n`);
+        const hash = createHash('sha512').update(file).digest('base64');
+        return res.end(`version: ${state.update.version ?? '0.0.1'}\nfiles:\n  - url: Franx-Instalador.exe\n    sha512: ${hash}\n    size: ${file.length}\npath: Franx-Instalador.exe\nsha512: ${hash}\n${state.update.signed ? `firma: ${sign(null, signedText(state.update.signed, hash), keys.privateKey).toString('base64')}\n` : ''}`);
       }
       if (!rest[0]?.endsWith('.exe')) { res.writeHead(404); return res.end(); }
       if (state.update.broken) { state.update.broken = false; file[9] = 0; }
@@ -90,5 +93,5 @@ export async function fakeAi() {
   });
   await new Promise<void>((r) => { server.listen(0, '127.0.0.1', r); });
   const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-  return { state, url, close: () => { server.closeAllConnections(); server.close(); } };
+  return { state, url, publicKey: keys.publicKey.export({ type: 'spki', format: 'der' }).toString('base64'), close: () => { server.closeAllConnections(); server.close(); } };
 }

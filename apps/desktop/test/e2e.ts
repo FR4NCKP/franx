@@ -11,7 +11,7 @@ const data = mkdtempSync(join(tmpdir(), 'franx-e2e-'));
 const shots = process.argv[2];
 const fake = await fakeAi();
 
-const start = () => new App(join(root, 'node_modules/electron/dist/electron.exe'), [root], { FRANX_DATA: data, FRANX_AI: fake.url }, shots);
+const start = () => new App(join(root, 'node_modules/electron/dist/electron.exe'), [root], { FRANX_DATA: data, FRANX_AI: fake.url, FRANX_KEY_PUBLICA: fake.publicKey }, shots);
 const full = `franx.window('state')`;
 let app = start();
 try {
@@ -183,12 +183,23 @@ try {
   await app.shot('13-menu-respaldo');
   await app.click('Menú de la cuenta');
 
-  // Hay una versión nueva: si la descarga llega dañada no se instala; al repetirla sí.
+  // Hay una versión nueva: si la descarga llega dañada, sin firma o con la firma de otra versión no se instala; con la buena sí.
   assert.ok(await app.js(body('Actualizar Franx')));
   assert.equal(fake.state.update.headers?.['x-user-staging-id'] ?? '', '', 'no identifica la computadora');
   await app.shot('16-hay-version');
   await app.click('Actualizar Franx');
   await app.until(body('No se pudo descargar la actualización'));
+  for (const signed of [null, '9.9.8']) {
+    fake.state.update.signed = signed;
+    await app.js(`franx.call('update.check')`);
+    await app.click('Actualizar Franx');
+    await app.until(body('no lleva la firma de Franx'));
+    assert.equal(await app.js(`franx.call('update.install').then((r) => r.error)`), 'Primero descarga la actualización');
+    assert.ok(await app.js(body('Actualizar Franx')), 'se puede volver a intentar');
+  }
+  await app.shot('21-sin-firma');
+  fake.state.update.signed = '9.9.9';
+  await app.js(`franx.call('update.check')`);
   await app.click('Actualizar Franx');
   await app.until(body('Instalar y reiniciar'));
   await app.shot('17-lista-para-instalar');
