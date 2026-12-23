@@ -103,8 +103,11 @@ try {
   await app.js(`document.querySelector('.opendoc').click()`);
   await app.shot('11-documento');
   const copies = join(tmpdir(), 'Franx-prueba');
-  for (let i = 0; i < 30 && !existsSync(copies); i++) await wait(100);
-  assert.deepEqual(readdirSync(copies, { recursive: true }).map(String).filter((f) => f.endsWith('.docx')).map((f) => f.split('\\').at(-1)), ['Horario_de_clases.docx']);
+  const opened = () => readdirSync(copies, { recursive: true }).map(String).filter((f) => f.endsWith('.docx'));
+  for (let i = 0; i < 30 && !(existsSync(copies) && opened().length); i++) await wait(100);
+  await wait(200);
+  assert.deepEqual(opened().map((f) => f.split('\\').at(-1)), ['Horario_de_clases.docx']);
+  assert.match(readFileSync(join(copies, opened()[0]) + ':Zone.Identifier', 'utf8'), /ZoneId=3/, 'Word lo abre en vista protegida');
   assert.equal(fake.state.chats.length, chats, 'ni la captura ni el documento salen de la computadora');
 
   await app.type(ask, '¿en qué aula tengo estadística?');

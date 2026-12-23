@@ -64,11 +64,13 @@ const SUMMARY = 'Resumes páginas web en español para una memoria personal. ' +
 /** Resumen de un enlace. Si la IA falla, el enlace se guarda igual con la descripción de la página. */
 async function summarize(ai: Answerer | null, url: string, page: Page, signal: AbortSignal): Promise<string> {
   if (!ai || page.text.length < 400) return '';
-  const text = page.text.slice(0, ai.local ? 4000 : 12_000).replace(/<\/?pagina/gi, '< pagina');
+  // La dirección y el título también los escribe la página: van dentro de la zona no confiable.
+  const text = [`Dirección: ${url.slice(0, 500)}`, `Título: ${page.title.replace(/\s+/g, ' ').slice(0, 300) || '(sin título)'}`, '', page.text.slice(0, ai.local ? 4000 : 12_000)]
+    .join('\n').replace(/<\s*\/?\s*pagina/gi, '< pagina');
   try {
     return await collect(ai.stream([
       { role: 'system', content: SUMMARY },
-      { role: 'user', content: `Dirección: ${url}\nTítulo: ${page.title || '(sin título)'}\n<pagina>\n${text}\n</pagina>` },
+      { role: 'user', content: `<pagina>\n${text}\n</pagina>` },
     ], AbortSignal.any([signal, AbortSignal.timeout(ai.local ? 240_000 : 45_000)])));
   } catch { return ''; }
 }

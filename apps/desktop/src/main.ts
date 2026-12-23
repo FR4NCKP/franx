@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process';
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
-import { chmod, copyFile, readFile } from 'node:fs/promises';
+import { chmod, copyFile, readFile, writeFile } from 'node:fs/promises';
 import { extname, join, normalize, sep } from 'node:path';
 import { BrowserWindow, Menu, type IpcMainInvokeEvent, app, dialog, ipcMain, nativeImage, nativeTheme, net, protocol, safeStorage, session, shell } from 'electron';
 import { AiSettings } from './ai-settings.ts';
@@ -126,6 +126,8 @@ async function openFile(file: { path: string; name: string }): Promise<void> {
   mkdirSync(OPENED, { recursive: true });
   const copy = join(mkdtempSync(join(OPENED, 'd')), safeName(file.name, extname(file.path).slice(1)));
   await copyFile(file.path, copy);
+  // Marca de "viene de internet": Word y Excel lo abren en vista protegida. Falla si el disco no es NTFS.
+  await writeFile(copy + ':Zone.Identifier', '[ZoneTransfer]\r\nZoneId=3\r\n').catch(() => {});
   await chmod(copy, 0o444);
   if (testing) return; // las pruebas no abren programas
   if (await shell.openPath(copy)) throw new UserError('Windows no tiene un programa para abrir este documento');
